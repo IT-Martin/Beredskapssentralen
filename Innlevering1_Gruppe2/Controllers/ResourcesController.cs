@@ -323,6 +323,7 @@ public class ResourcesController : Controller
             return NotFound();
         }
 
+        // Behold forespørselshistorikken ved å arkivere i stedet for å slette.
         if (await context.ResourceMatches.AnyAsync(match => match.resource_id == id))
         {
             TempData["Message"] = "Ressursen har forespørselshistorikk. Bruk arkivering i stedet.";
