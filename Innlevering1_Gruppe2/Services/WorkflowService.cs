@@ -132,7 +132,7 @@ public class WorkflowService
             }
             else if (match.ResourceNeed.status == "Tildelt")
             {
-                match.ResourceNeed.status = "Vurdert";
+                match.ResourceNeed.status = "Vurderes";
             }
 
             return null;
@@ -144,7 +144,7 @@ public class WorkflowService
         return ChangeAsync(async () =>
         {
             var need = await context.ResourceNeeds.SingleOrDefaultAsync(need => need.resource_need_id == id && need.public_actor_account_id == accountId && !need.archived);
-            if (need == null || status is not ("Ny" or "Vurdert" or "Løst"))
+            if (need == null || status is not ("Ny" or "Vurderes" or "Løst"))
             {
                 return "Velg et av dine behov og en gyldig status.";
             }
