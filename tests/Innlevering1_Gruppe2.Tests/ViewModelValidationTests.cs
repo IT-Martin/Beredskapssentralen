@@ -162,4 +162,69 @@ public class ViewModelValidationTests
             validateAllProperties: true);
         return results;
     }
+    // Tester ugyldige feltlengder ved kontoregistrering.
+    [Theory]
+    [InlineData("ContactName", 201)]
+    [InlineData("Phone", 51)]
+    [InlineData("Email", 256)]
+    [InlineData("Organization", 201)]
+    [InlineData("Password", 129)]
+    [InlineData("ConfirmPassword", 129)]
+    [InlineData("ContactName", 0)]
+    [InlineData("Phone", 0)]
+    public void AccountRegistration_RejectsInvalidPropertyLengths(
+        string property,
+        int length)
+    {
+        // Arrange
+        var model = new AccountRegistrationViewModel
+        {
+            ContactName = "Kari Nordmann",
+            Phone = "12345678",
+            Email = "kari@example.com",
+            Password = "hemmelig123",
+            ConfirmPassword = "hemmelig123"
+        };
+
+        var value = new string('x', length);
+
+        typeof(AccountRegistrationViewModel)
+            .GetProperty(property)!
+            .SetValue(model, value);
+
+        // Passordene skal samsvare slik at lengden testes.
+        if (property == nameof(AccountRegistrationViewModel.Password))
+        {
+            model.ConfirmPassword = value;
+        }
+
+        if (property == nameof(AccountRegistrationViewModel.ConfirmPassword))
+        {
+            model.Password = value;
+        }
+
+        // Act
+        var errors = Validate(model);
+
+        // Assert
+        Assert.Contains(errors,
+            error => error.MemberNames.Contains(property));
+    }
+
+// Tester maksimal lengde på ressursens adresse.
+    [Fact]
+    public void ResourceEdit_RejectsAddressOver500Characters()
+    {
+        // Arrange
+        var model = ValidResourceEditModel();
+        model.Address = new string('x', 501);
+
+        // Act
+        var errors = Validate(model);
+
+        // Assert
+        Assert.Contains(errors,
+            error => error.MemberNames.Contains(
+                nameof(ResourceEditViewModel.Address)));
+    }
 }

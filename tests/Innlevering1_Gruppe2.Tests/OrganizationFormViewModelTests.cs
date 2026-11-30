@@ -26,4 +26,28 @@ public class OrganizationFormViewModelTests
 
         Assert.Equal(expected, valid);
     }
+    // Tester at mellomrom fjernes fra organisasjonsnummeret.
+    [Theory]
+    [InlineData("123456785", "123456785")]
+    [InlineData("123 456 785", "123456785")]
+    [InlineData(" 123 456 785 ", "123456785")]
+    [InlineData("123\t456\n785", "123456785")]
+    [InlineData("123-456-785", "123-456-785")]
+    [InlineData("", "")]
+    public void OrganizationNumber_RemovesOnlyWhitespace(
+        string input,
+        string expected)
+    {
+        // Arrange
+        var model = new OrganizationFormViewModel
+        {
+            Number = input
+        };
+
+        // Act
+        var result = model.NormalizedNumber;
+
+        // Assert
+        Assert.Equal(expected, result);
+    }
 }

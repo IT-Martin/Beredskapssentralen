@@ -47,4 +47,56 @@ public class ResourceTypeIconTests
     {
         Assert.Equal("fa-solid fa-tractor", ResourceTypeIcon.For(" KJØRETØY ", " TRaktor "));
     }
+    
+    // Tester CSS-klasser for ulike kartkategorier.
+    [Theory]
+    [InlineData(null, "map-category-other")]
+    [InlineData("", "map-category-other")]
+    [InlineData("  ", "map-category-other")]
+    [InlineData("Vann", "map-category-water")]
+    [InlineData("STRØM", "map-category-power")]
+    [InlineData(" Kjøretøy ", "map-category-vehicle")]
+    [InlineData("Kjoeretoy", "map-category-vehicle")]
+    [InlineData("Bil", "map-category-vehicle")]
+    [InlineData("Utstyr", "map-category-equipment")]
+    [InlineData("Verktoy", "map-category-equipment")]
+    [InlineData("Kran", "map-category-equipment")]
+    [InlineData("Lokaler", "map-category-building")]
+    [InlineData("Frivillig", "map-category-volunteer")]
+    [InlineData("Ukjent kategori", "map-category-other")]
+    public void CategoryClass_ReturnsCorrectCssClass(
+        string? category,
+        string expected)
+    {
+        // Act
+        var result = ResourceTypeIcon.CategoryClass(category);
+
+        // Assert
+        Assert.Equal(expected, result);
+    }
+
+// Tester flere kombinasjoner av kategori og ressursnavn.
+    [Theory]
+    [InlineData("Bil", "Stor traktor", "fa-solid fa-tractor")]
+    [InlineData(" Kjoeretoy ", "TRAKTOR", "fa-solid fa-tractor")]
+    [InlineData("Kjøretøy", "Minidrone", "fa-solid fa-car-side")]
+    [InlineData("Utstyr", "Redningsdrone", "fa-solid fa-helicopter")]
+    [InlineData("Verktoy", "DRONE", "fa-solid fa-helicopter")]
+    [InlineData("Vann", "Drone", "fa-solid fa-droplet")]
+    [InlineData("Bil", "Drone", "fa-solid fa-car-side")]
+    [InlineData("Kran", null, "fa-solid fa-tower-observation")]
+    [InlineData("Lokaler", "Traktor", "fa-solid fa-building")]
+    [InlineData(null, null, "fa-solid fa-location-dot")]
+    public void For_HandlesAdditionalNamesAndCategories(
+        string? category,
+        string? name,
+        string expected)
+    {
+        // Act
+        var result = ResourceTypeIcon.For(category, name);
+
+        // Assert
+        Assert.Equal(expected, result);
+    }
 }
+
