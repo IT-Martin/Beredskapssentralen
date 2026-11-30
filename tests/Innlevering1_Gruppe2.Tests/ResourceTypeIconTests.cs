@@ -21,9 +21,11 @@ public class ResourceTypeIconTests
 
     [Theory]
     [InlineData("Kjøretøy", "Traktor", "fa-solid fa-tractor")]
-    [InlineData("Ukjent", "Drone", "fa-solid fa-helicopter")]
-    [InlineData(null, "Drone til søk", "fa-solid fa-helicopter")]
-    public void For_PrioritizesSpecificResourceName(
+    [InlineData("Utstyr", "Drone", "fa-solid fa-helicopter")]
+    [InlineData("Verktøy", "Drone til søk", "fa-solid fa-helicopter")]
+    [InlineData("Ukjent", "Drone", "fa-solid fa-location-dot")]
+    [InlineData(null, "Drone til søk", "fa-solid fa-location-dot")]
+    public void For_UsesSpecificIconWithinMatchingCategory(
         string? category,
         string resourceName,
         string expectedIcon)
