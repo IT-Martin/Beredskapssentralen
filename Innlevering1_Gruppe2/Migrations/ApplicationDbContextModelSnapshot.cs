@@ -537,8 +537,7 @@ namespace Innlevering1_Gruppe2.Migrations
 
                     b.HasIndex("resource_id");
 
-                    b.HasIndex("resource_need_id")
-                        .IsUnique();
+                    b.HasIndex("resource_need_id");
 
                     b.HasIndex("resource_need_id", "public_actor_account_id");
 

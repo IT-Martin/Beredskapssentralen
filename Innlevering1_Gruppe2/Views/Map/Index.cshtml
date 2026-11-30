@@ -12,7 +12,14 @@
         Icon = item.TypeIcon,
         ColorClass = ResourceTypeIcon.CategoryClass(item.Category),
         Label = item.TypeIcon == "fa-solid fa-tractor" ? "Traktor"
-            : item.TypeIcon == "fa-solid fa-helicopter" ? "Drone" : item.Category
+            : item.TypeIcon == "fa-solid fa-bus" ? "Buss"
+            : item.TypeIcon == "fa-solid fa-ship" ? "Båt eller skip"
+            : item.TypeIcon == "custom-icon icon-firetruck" ? "Brannbil"
+            : item.TypeIcon == "custom-icon icon-backhoe" ? "Gravemaskin"
+            : item.TypeIcon == "custom-icon icon-drone" ? "Drone"
+            : item.TypeIcon == "fa-solid fa-helicopter" ? "Helikopter"
+            : item.TypeIcon == "fa-solid fa-truck-medical" ? "Ambulanse"
+            : item.TypeIcon == "fa-solid fa-kit-medical" ? "Førstehjelp" : item.Category
     }).Distinct().OrderBy(item => item.Label).ToList();
 }
 <div class="map-page">
