@@ -306,6 +306,7 @@ public class ResourcesController : Controller
         return RedirectToAction(nameof(MyContributions));
     }
 
+
     [Authorize(Roles = "Private")]
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -330,10 +331,20 @@ public class ResourcesController : Controller
             return RedirectToAction(nameof(MyContributions));
         }
 
-        context.AvailabilityPeriods.RemoveRange(context.AvailabilityPeriods.Where(period => period.resource_id == id));
-        await resourceRepository.DeleteAsync(id, accountId.Value);
+        context.AvailabilityPeriods.RemoveRange(
+            context.AvailabilityPeriods.Where(period => period.resource_id == id));
+
+        var deleted = await resourceRepository.DeleteAsync(id, accountId.Value);
+
+        if (!deleted)
+        {
+            return NotFound();
+        }
+
+        TempData["Message"] = "Ressursen ble slettet.";
         return RedirectToAction(nameof(MyContributions));
     }
+
 
     private IQueryable<ResourceType> ResourceRegistrationTypes => context.ResourceTypes
         .Where(type => type.category_name != "Frivillige" && type.category_name != "Frivillig");
