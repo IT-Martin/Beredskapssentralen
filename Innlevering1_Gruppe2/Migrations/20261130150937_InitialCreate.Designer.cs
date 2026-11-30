@@ -12,7 +12,7 @@ using Reachout.DataAccess;
 namespace Innlevering1_Gruppe2.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261118090946_InitialCreate")]
+    [Migration("20261130150937_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -540,8 +540,7 @@ namespace Innlevering1_Gruppe2.Migrations
 
                     b.HasIndex("resource_id");
 
-                    b.HasIndex("resource_need_id")
-                        .IsUnique();
+                    b.HasIndex("resource_need_id");
 
                     b.HasIndex("resource_need_id", "public_actor_account_id");
 
