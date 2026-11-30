@@ -42,7 +42,7 @@ IDENTIFIED BY 'hemmeligpassord';
 
 GRANT SELECT, INSERT, UPDATE, DELETE, CREATE
 ON resourcedb.*
-TO 'beredskap_app'@'%';Konfigurer tilkoblingen for applikasjonen
+TO 'beredskap_app'@'%';
 ```
 Denne brukeren har kun tilgang til resourcedb, å ikke andre databaser i mariadb containern.
 
