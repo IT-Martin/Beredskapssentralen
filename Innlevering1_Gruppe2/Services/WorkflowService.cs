@@ -55,9 +55,9 @@ public class WorkflowService
                 return "Velg samme kategori og et tidsrom innenfor behovets periode.";
             }
 
-            if (await context.ResourceMatches.AnyAsync(match => match.resource_need_id == needId))
+            if (await context.Reservations.AnyAsync(reservation => reservation.ResourceMatch.resource_need_id == needId && (reservation.reservation_status == "Venter på svar" || reservation.reservation_status == "Godtatt")))
             {
-                return "Behovet har allerede en ressurskobling. Åpne den eksisterende forespørselen. Et separat ressursbehov må registreres som et nytt behov.";
+                return "Behovet har allerede en aktiv forespørsel eller reservasjon.";
             }
 
             if (!await context.AvailabilityPeriods.AnyAsync(period => period.resource_id == resourceId && period.available_from <= start && period.available_to >= end))

@@ -45,10 +45,11 @@
             <div class="location-picker-header">
                 <div>
                     <h2 class="h5 mb-1">Posisjon</h2>
-                    <p class="small text-muted mb-0">Klikk på kartet for å flytte markøren.</p>
+                    <p class="small text-muted mb-0">Klikk på kartet eller bruk din nåværende posisjon. Kontroller at markøren viser hvor ressursen er.</p>
                 </div>
             </div>
 
+            <button type="button" class="btn btn-outline-primary mb-3" data-use-current-location>Bruk min nåværende posisjon</button>
             <div id="edit-map" data-picker-map class="map-picker" aria-label="Kart for redigering av ressursposisjon"></div>
             <input asp-for="Latitude" id="latitudeInput" type="hidden" data-latitude />
             <input asp-for="Longitude" id="longitudeInput" type="hidden" data-longitude />
@@ -77,7 +78,8 @@
                 </label>
                 <label class="form-label">Tilgjengelighet<select asp-for="AvailabilityStatus" class="form-select"><option>Tilgjengelig nå</option><option>Etter avtale</option><option>Ikke tilgjengelig</option></select></label>
             </div>
-            <p><a href="/Availability/Index/@Model.Id">Endre tilgjengelige perioder</a></p>
+            <p class="field-help">Ved «Etter avtale» avtaler dere bruken med den som sender forespørselen. Forespørsler må fortsatt være innenfor en tilgjengelig periode.</p>
+            <p><a href="/Availability/Index/@Model.Id">Endre tilgjengelige perioder</a><br /><span class="field-help">Lagre eventuelle endringer på denne siden før du åpner periodene.</span></p>
             @if(Model.HasPhoto){<img class="resource-photo small-photo" src="/Resources/Photo/@Model.Id" alt="Nåværende ressursbilde" />}
             <label class="form-label d-block">Velg eller erstatt bilde<input asp-for="Photo" type="file" accept="image/png,image/jpeg" class="form-control" /></label>
             <label class="form-check-label"><input asp-for="RemovePhoto" /> Fjern eksisterende bilde ved lagring</label>

@@ -49,25 +49,14 @@
                 <article class="resource-card card" data-item data-name="@resource.resource_name" data-category="@resource.ResourceType.category_name" data-place="@resource.Location.address_or_area">
                     <div class="card-body">
                         <div class="resource-card-heading">
-                            <div>
-                                <span class="status-pill">@(resource.archived ? "Arkivert" : resource.availability_status)</span>
-                                <h2>
-                                    <a href="/Resources/Details/@resource.resource_id">@resource.resource_name</a>
-                                </h2>
-                            </div>
-                            <span class="resource-type">
-                                <i class="@Reachout.Models.ResourceTypeIcon.For(resource.ResourceType.category_name, resource.resource_name)" aria-hidden="true"></i>
-                                @resource.ResourceType.category_name
+                            <span class="category-icon @Reachout.Models.ResourceTypeIcon.CategoryClass(resource.ResourceType.category_name)" aria-hidden="true">
+                                <i class="@Reachout.Models.ResourceTypeIcon.For(resource.ResourceType.category_name, resource.resource_name)"></i>
                             </span>
+                            <span class="status-pill">@(resource.archived ? "Arkivert" : resource.availability_status)</span>
                         </div>
-
-                        <p class="resource-description">
-                            @(string.IsNullOrWhiteSpace(resource.description) ? "Ingen beskrivelse lagt til." : resource.description)
-                        </p>
-
-                        <div class="resource-meta">
-                            <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i> @resource.Location.address_or_area</span>
-                        </div>
+                        <h2><a href="/Resources/Details/@resource.resource_id">@resource.resource_name</a></h2>
+                        <p class="resource-description">@resource.ResourceType.category_name · @resource.Location.address_or_area</p>
+                        <p class="resource-description">@(string.IsNullOrWhiteSpace(resource.description) ? "Ingen beskrivelse lagt til." : resource.description)</p>
 
                         <div class="resource-actions">
                             <a href="/Resources/Details/@resource.resource_id" class="btn btn-outline-primary">Se detaljer</a>
