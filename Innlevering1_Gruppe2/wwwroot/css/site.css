@@ -365,6 +365,17 @@ summary { min-height:44px; padding:10px 0; }
     .pending-tasks strong { flex-basis:100%; }
 }
 
+/* Lave skjermer, blant annet mobil i liggende retning, trenger et rullbart panel. */
+@media (max-height:500px) {
+    .map-panel-body {
+        display:block;
+        max-height:calc(100dvh - var(--header-height) - 110px);
+        overflow-y:auto;
+        overscroll-behavior:contain;
+    }
+    .map-results { min-height:0; overflow:visible; }
+}
+
 .map-mobile-action { display:none; }
 @media(max-width:700px) {
     .map-mobile-action { display:inline-flex; position:absolute; top:16px; left:12px; z-index:650; min-height:44px; align-items:center; justify-content:center; gap:8px; max-width:calc(100% - 88px); box-shadow:0 3px 12px #20332f20; }
