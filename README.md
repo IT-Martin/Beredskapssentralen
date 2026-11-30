@@ -42,7 +42,7 @@ IDENTIFIED BY 'hemmeligpassord';
 
 GRANT SELECT, INSERT, UPDATE, DELETE, CREATE
 ON resourcedb.*
-TO 'beredskap_app'@'%';
+TO 'beredskap_app'@'%';Konfigurer tilkoblingen for applikasjonen
 ```
 Denne brukeren har kun tilgang til resourcedb, å ikke andre databaser i mariadb containern.
 
@@ -79,7 +79,7 @@ Når migreringene er fullført, endrer du `Server` i tilkoblingsstrengen til `ho
 ```
 
 ---
-
+> MacOS kan beholde server stringen '127.0.0.1'.
 ## Opprette Konto
 Brukere har mulighet til å opprette leverandør konto. Denne konto lagres i mariadb.
 
