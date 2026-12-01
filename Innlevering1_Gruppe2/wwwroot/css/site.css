@@ -630,3 +630,8 @@ summary { min-height:44px; padding:10px 0; }
 
 /* Antall forespørsler som venter på svar. */
 .request-count { display:inline-flex; align-items:center; justify-content:center; min-width:20px; height:20px; padding:0 5px; margin-left:4px; border-radius:10px; background:#a02d30; color:#fff; font-size:.7rem; font-weight:700; line-height:1; }
+
+/* Tilgjengelighet vises med både tekst og farge i kartet. */
+.map-result-copy > .map-status, .leaflet-popup-content .map-status { width:fit-content; padding:3px 8px; border-radius:6px; font-weight:600; }
+.map-result-copy > .map-status-available, .leaflet-popup-content .map-status-available { color:#245b3e; background:#e3f2e8; }
+.map-result-copy > .map-status-unavailable, .leaflet-popup-content .map-status-unavailable { color:#922c2c; background:#fbe8e7; }

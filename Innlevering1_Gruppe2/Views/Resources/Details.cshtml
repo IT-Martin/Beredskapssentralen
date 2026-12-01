@@ -30,11 +30,28 @@
             <button type="button" class="btn btn-outline-primary mb-3" data-expand-detail-map aria-controls="resource-location-map" aria-expanded="false" hidden>Åpne i større kart</button>
             <div id="resource-location-map" data-detail-map class="map-picker" role="region" aria-label="Ressursens plassering" data-lat="@resource.Location.latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-lng="@resource.Location.longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)">
             </div>
-            <h2 class="h5 mt-4">Tilgjengelige perioder</h2>
+            <h2 class="h5 mt-4">Registrerte tilgjengelige perioder</h2>
+            <p class="field-help">Bekreftede reservasjoner innenfor disse periodene vises nedenfor.</p>
             @foreach(var period in Model.Periods){
             <p>@period.available_from.ToString("dd.MM.yyyy HH:mm") – @period.available_to.ToString("dd.MM.yyyy HH:mm")</p>}
             @if(Model.Periods.Count == 0){
             <p>Ingen tilgjengelige perioder. Nye forespørsler kan ikke sendes før en periode er lagt til.</p>}
+            <h2 class="h5 mt-4">Bekreftede reservasjoner</h2>
+            @if (Model.ReservedPeriods.Count > 0)
+            {
+                <p>Ressursen er reservert i disse tidsrommene:</p>
+                <ul>
+                    @foreach (var period in Model.ReservedPeriods)
+                    {
+                        <li>@period.Start.ToString("dd.MM.yyyy HH:mm") – @period.End.ToString("dd.MM.yyyy HH:mm")</li>
+                    }
+                </ul>
+                <p class="field-help">Du kan sende forespørsel for andre tilgjengelige tidsrom.</p>
+            }
+            else
+            {
+                <p>Ingen bekreftede reservasjoner fremover.</p>
+            }
             <h2 class="h5">Kontakt</h2>
             <p>@resource.ProviderAccount.contact_name · @resource.ProviderAccount.phone · @resource.ProviderAccount.Account.email</p>
             <p class="small text-muted">Verifisering: @resource.verification_status</p>

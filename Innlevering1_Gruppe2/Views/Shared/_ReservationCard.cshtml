@@ -2,6 +2,8 @@
 <article class="card mb-3">
     <div class="card-body">
         <span class="status-pill">@(Model.reservation_status == "Godtatt" ? "Bekreftet" : Model.reservation_status)</span>
+        @if (User.IsInRole("Public") && Model.reservation_status == "Godtatt") { <p>Leverandøren har godtatt forespørselen din. Reservasjonen er bekreftet.</p> }
+        @if (User.IsInRole("Public") && Model.reservation_status == "Avslått") { <p>Leverandøren har avslått forespørselen din. Du kan se etter en annen ressurs.</p> }
         <h3 class="h5 mt-2">@Model.ResourceMatch.Resource.resource_name</h3>
         @if (Model.ResourceMatch.ResourceNeed != null) { <p>Behov: <a href="/Needs/Details/@Model.ResourceMatch.resource_need_id">@Model.ResourceMatch.ResourceNeed.title</a></p> }
         else { <p>Forespørsel uten tilknyttet behov</p> }

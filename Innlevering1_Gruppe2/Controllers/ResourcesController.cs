@@ -80,6 +80,11 @@ public class ResourcesController : Controller
             Resource = resource,
             CanEdit = User.IsInRole("Private") && !resource.archived,
             Periods = await context.AvailabilityPeriods.AsNoTracking().Where(period => period.resource_id == id).OrderBy(period => period.available_from).ToListAsync(),
+            ReservedPeriods = await context.Reservations.AsNoTracking()
+                .Where(reservation => reservation.ResourceMatch.resource_id == id && reservation.reservation_status == "Godtatt" && reservation.requested_end > DateTime.Now)
+                .OrderBy(reservation => reservation.requested_start)
+                .Select(reservation => new ReservedPeriod(reservation.requested_start, reservation.requested_end))
+                .ToListAsync(),
             Needs = needs,
             PreferredNeedUnavailable = request == null && preferredNeedId.HasValue && selectedNeed == null
         });

@@ -20,10 +20,11 @@ public class RequestsController : Controller
 
     private int AccountId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-    public async Task<IActionResult> Index(string status = "Venter på svar")
+    public async Task<IActionResult> Index(string? status = null)
     {
-        ViewBag.Status = status;
         var supplier = User.IsInRole("Private");
+        status ??= supplier ? "Venter på svar" : "Alle";
+        ViewBag.Status = status;
         var query = context.Reservations.Include(reservation => reservation.ResourceMatch).ThenInclude(match => match.Resource).Include(reservation => reservation.ResourceMatch.ResourceNeed).AsNoTracking().Where(reservation => supplier ? reservation.ResourceMatch.Resource.account_id == AccountId : reservation.public_actor_account_id == AccountId);
         if (status == "Avsluttet")
         {

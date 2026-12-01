@@ -48,6 +48,11 @@
         }
     </div>
 
+            <form method="get" class="map-filters">
+                <label><input type="checkbox" name="availableNow" value="true" checked="@(ViewData["AvailableNow"] is true)" /> Vis bare ressurser som er ledige nå</label>
+                <button class="btn btn-outline-primary" type="submit">Oppdater kart</button>
+                @if (ViewData["AvailableNow"] is true) { <a href="/Map">Vis alle igjen</a> }
+            </form>
             <div class="map-filters">
                 <label class="form-label search-field">Søk
                     <input data-search type="search" class="form-control" placeholder="Navn, kategori eller sted" />
@@ -67,7 +72,7 @@
                 <label class="visually-hidden" for="map-sort">Sorter treff</label>
                 <select id="map-sort" data-sort class="sort-select"><option value="name">Navn A–Å</option><option value="name-desc">Navn Å–A</option><option value="category">Kategori</option></select>
             </div>
-            <p data-empty data-empty-initial="@(supplier ? "Du har ingen ressurser i kartet, og det finnes ingen åpne hjelpebehov ennå. Registrer en ressurs for å komme i gang." : canCreate ? "Ingen ressurser eller åpne hjelpebehov er registrert i kartet ennå. Du kan melde et behov fra denne siden." : "Ingen ressurser eller åpne hjelpebehov er registrert i kartet ennå.")" hidden class="map-no-results">Ingen treff med disse filtrene. Endre søket eller nullstill filtrene.</p>
+            <p data-empty data-empty-initial="@(ViewData["AvailableNow"] is true ? "Ingen ressurser er ledige akkurat nå." : supplier ? "Du har ingen ressurser i kartet, og det finnes ingen åpne hjelpebehov ennå. Registrer en ressurs for å komme i gang." : canCreate ? "Ingen ressurser eller åpne hjelpebehov er registrert i kartet ennå. Du kan melde et behov fra denne siden." : "Ingen ressurser eller åpne hjelpebehov er registrert i kartet ennå.")" hidden class="map-no-results">Ingen treff med disse filtrene. Endre søket eller nullstill filtrene.</p>
             <ul id="resource-list" class="resource-list map-results" data-items>
                 @foreach (var resource in Model)
                 {
@@ -76,7 +81,7 @@
                         data-status="@resource.Status" data-resource-name="@resource.Name" data-type-icon="@resource.TypeIcon" data-category-class="@ResourceTypeIcon.CategoryClass(resource.Category)">
                         <a href="@resource.Url" class="map-result-link">
                             <span class="category-icon @ResourceTypeIcon.CategoryClass(resource.Category)"><i class="@resource.TypeIcon" aria-hidden="true"></i></span>
-                            <span class="map-result-copy"><small>@resource.Kind · @resource.Category</small><strong>@resource.Name</strong><span class="result-place">@resource.Place</span><span>
+                            <span class="map-result-copy"><small>@resource.Kind · @resource.Category</small><strong>@resource.Name</strong><span class="result-place">@resource.Place</span><span class="@(resource.Kind == "Ressurs" ? (resource.Status == "Ledig nå" ? "map-status map-status-available" : "map-status map-status-unavailable") : "")">
                                 @if (resource.Kind == "Behov" && resource.Status == "Haster")
                                 {
                                     <span class="urgent-badge" aria-hidden="true">!</span>
@@ -212,6 +217,13 @@
                     const priorityText = document.createElement("div");
                     priorityText.textContent = `Prioritet: ${priority}`;
                     popup.append(priorityText);
+                }
+
+                if (!isNeed) {
+                    const statusText = document.createElement("div");
+                    statusText.className = `map-status ${element.dataset.status === "Ledig nå" ? "map-status-available" : "map-status-unavailable"}`;
+                    statusText.textContent = element.dataset.status;
+                    popup.append(statusText);
                 }
 
                 const markerGlyph = document.createElement("i");
