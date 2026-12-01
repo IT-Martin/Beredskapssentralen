@@ -26,7 +26,7 @@ public class ResourcesController : Controller
     private int AccountId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
     [HttpGet]
-    public Task<IActionResult> Details(int id) => ShowDetailsAsync(id);
+    public Task<IActionResult> Details(int id, int? needId = null) => ShowDetailsAsync(id, preferredNeedId: needId);
 
     [Authorize(Roles = "Public"), HttpPost("/Requests/Create"), ValidateAntiForgeryToken]
     public async Task<IActionResult> CreateRequest([Bind(Prefix = "Request")] ReservationFormViewModel request)
@@ -57,7 +57,7 @@ public class ResourcesController : Controller
         return await ShowDetailsAsync(request.ResourceId, request);
     }
 
-    private async Task<IActionResult> ShowDetailsAsync(int id, ReservationFormViewModel? request = null)
+    private async Task<IActionResult> ShowDetailsAsync(int id, ReservationFormViewModel? request = null, int? preferredNeedId = null)
     {
         var resource = await context.Resources.Include(resource => resource.Location).Include(resource => resource.ResourceType).Include(resource => resource.ProviderAccount).ThenInclude(provider => provider.Account).AsNoTracking().SingleOrDefaultAsync(resource => resource.resource_id == id);
         if (resource == null || User.IsInRole("Private") && resource.account_id != AccountId)
@@ -70,7 +70,19 @@ public class ResourcesController : Controller
             return NotFound();
         }
 
-        return View(nameof(Details), new ResourceDetailsViewModel { Request = request ?? new ReservationFormViewModel { ResourceId = id }, Resource = resource, CanEdit = User.IsInRole("Private") && !resource.archived, Periods = await context.AvailabilityPeriods.AsNoTracking().Where(period => period.resource_id == id).OrderBy(period => period.available_from).ToListAsync(), Needs = User.IsInRole("Public") ? await context.ResourceNeeds.AsNoTracking().Where(need => need.public_actor_account_id == AccountId && !need.archived && need.status != "Løst" && need.resource_type_id == resource.resource_type_id && need.required_end > DateTime.Now && (!need.deadline.HasValue || need.deadline >= DateTime.Now) && !context.Reservations.Any(reservation => reservation.ResourceMatch.resource_need_id == need.resource_need_id && (reservation.reservation_status == "Venter på svar" || reservation.reservation_status == "Godtatt"))).ToListAsync() : new() });
+        var needs = User.IsInRole("Public")
+            ? await context.ResourceNeeds.AsNoTracking().Where(need => need.public_actor_account_id == AccountId && !need.archived && need.status != "Løst" && need.resource_type_id == resource.resource_type_id && need.required_end > DateTime.Now && (!need.deadline.HasValue || need.deadline >= DateTime.Now) && !context.Reservations.Any(reservation => reservation.ResourceMatch.resource_need_id == need.resource_need_id && (reservation.reservation_status == "Venter på svar" || reservation.reservation_status == "Godtatt"))).ToListAsync()
+            : new List<ResourceNeed>();
+        var selectedNeed = preferredNeedId.HasValue && needs.Any(need => need.resource_need_id == preferredNeedId) ? preferredNeedId : null;
+        return View(nameof(Details), new ResourceDetailsViewModel
+        {
+            Request = request ?? new ReservationFormViewModel { ResourceId = id, NeedId = selectedNeed },
+            Resource = resource,
+            CanEdit = User.IsInRole("Private") && !resource.archived,
+            Periods = await context.AvailabilityPeriods.AsNoTracking().Where(period => period.resource_id == id).OrderBy(period => period.available_from).ToListAsync(),
+            Needs = needs,
+            PreferredNeedUnavailable = request == null && preferredNeedId.HasValue && selectedNeed == null
+        });
     }
 
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]

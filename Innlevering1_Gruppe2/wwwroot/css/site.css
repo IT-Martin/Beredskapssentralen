@@ -627,3 +627,6 @@ summary { min-height:44px; padding:10px 0; }
 [data-bs-theme="dark"] .pending-tasks { background: var(--green-soft); }
 [data-bs-theme="dark"] .leaflet-popup-content a { color: #356854; }
 [data-bs-theme="dark"] .leaflet-popup-content > div > div { color: #606e68; }
+
+/* Antall forespørsler som venter på svar. */
+.request-count { display:inline-flex; align-items:center; justify-content:center; min-width:20px; height:20px; padding:0 5px; margin-left:4px; border-radius:10px; background:#a02d30; color:#fff; font-size:.7rem; font-weight:700; line-height:1; }

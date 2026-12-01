@@ -9,4 +9,5 @@ public class ResourceDetailsViewModel
     public List<ResourceNeed> Needs { get; set; } = new();
     public ReservationFormViewModel Request { get; set; } = new();
     public bool CanEdit { get; set; }
+    public bool PreferredNeedUnavailable { get; set; }
 }
