@@ -13,11 +13,11 @@ For å kjøre prosjektet trenger du:
 
 - **Visual Studio** med støtte for **.NET 10** og **ASP.NET Core**
 - **Docker Desktop**
-- En tilgjengelig **MySQL/MariaDB-database**
+- MariaDB som kjører i Docker
 - Internettilgang for eksterne ressurser som **Leaflet** og **OpenStreetMap**
 
 
-## 1. Førstegangsoppsett
+## 2. Førstegangsoppsett
 
 ### Åpne prosjektet
 
@@ -36,7 +36,14 @@ docker run --name resourcedb -p 127.0.0.1:3307:3306 -v resourcedb-data:/var/lib/
 
 Kommandoen oppretter MariaDB-containeren `resourcedb` og en database med samme navn. Databasen er tilgjengelig på port `3307` på din PC.
 
-## Opprett bruker inni databasen:
+For å koble seg til databasen inne i containeren, åpne powershell terminal i docker og skriv følgende kommando.
+
+```powershell
+docker exec -it resourcedb mariadb -u root -p
+```
+Skriv inn root-passordet `Password` når du blir spurt.
+
+## Opprett bruker inni docker containern, databasen:
 ```
 CREATE USER 'beredskap_app'@'%'
 IDENTIFIED BY 'hemmeligpassord';
@@ -45,7 +52,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE, CREATE
 ON resourcedb.*
 TO 'beredskap_app'@'%';
 ```
-Denne brukeren har kun tilgang til resourcedb, å ikke andre databaser i mariadb containern.
+Denne brukeren har kun tilgang til resourcedb og ikke andre databaser i MariadDB containeren.
 
 ### Konfigurer tilkoblingen for migreringer
 
@@ -80,9 +87,9 @@ Når migreringene er fullført, endrer du det til dette:
 ```
 
 ---
-> MacOS kan beholde server stringen '127.0.0.1'.
-## Opprette Konto
-Brukere har mulighet til å opprette leverandør konto. Denne konto lagres i mariadb.
+> macOS kan beholde server stringen '127.0.0.1'.
+## 3. Opprette Konto
+Brukere har mulighet til å opprette leverandørkonto. Denne konto lagres i mariadb.
 
 ### Lokal demonstrasjons konto
 
@@ -110,50 +117,117 @@ Flyten kan testes uten e-post ved å sette `"LocalPreview": true` i den lokale k
 
 I lokal testmodus sendes ingen e-post. Lenken vises bare rett etter at den er opprettet og kan bare brukes fra en maskin som har tilgang til den kjørende løsningen. Lokal bekreftelse viser ikke at noen har tilgang til e-postadressen. For faktisk e-postutsending må SMTP og en offentlig HTTPS-adresse konfigureres; lokal testmodus er ikke en løsning for ordinær drift.
 
-## Systemarkitektur
+## 4. Systemarkitektur
 
 Applikasjonen følger Model-View-Controller-arkitekturen:
 
-- **Model:** Inneholder entiteter som representerer dataene i databasen, blant annet kontoer, ressurser, ressurstyper og lokasjoner. ViewModel-klasser brukes til å motta, validere og sende data mellom skjemaene, controllerne og visningene.
-- **View:** Består av Views som presenterer brukergrensesnittet. Viewene viser skjemaer, navigasjon, ressursinformasjon, innloggingsstatus og kart. Bootstrap, CSS, JavaScript, Leaflet og Font Awesome brukes til utforming og interaktivitet.
-- **Controller:** Mottar HTTP GET- og POST-forespørsler og styrer applikasjonens flyt. Controllerne validerer brukerinput, håndterer innlogging og autorisering, og koordinerer med ApplicationDbContext og ResourceRepository for å hente og lagre data. De sender deretter riktige modeller eller ViewModels til Views.
+- **Model:** Inneholder entiteter som representerer dataene i databasen, blant annet kontoer, organisasjoner, ressurser, ressursbehov, ressurstyper og lokasjoner. ViewModel-klasser brukes til å motta og validere brukerinput, og til å sende nødvendige data mellom controllere og visninger.
+- **View:** Består av Razor Views i `Views/`-mappen. Viewene presenterer brukergrensesnittet og viser blant annet skjemaer, navigasjon, ressursinformasjon, innloggingsstatus, kart og feilmeldinger. Bootstrap, CSS, JavaScript, Leaflet og Font Awesome brukes til utforming og interaktivitet.
+- **Controller:** Mottar HTTP GET- og POST-forespørsler og styrer applikasjonens flyt. Controllerne validerer brukerinput, håndterer autentisering og autorisering, og kontrollerer hvilken informasjon brukeren har tilgang til. De samarbeider med `ApplicationDbContext`, repositories og services for å hente og lagre data, før de sender riktig ViewModel eller modell til en Razor View.
 
+
+
+### Oppstart og webkonfigurasjon
 
 | Komponent | Ansvar |
 | --- | --- |
-| `Program.cs` | Konfigurerer applikasjonen, databaseforbindelse, avhengighetsinjeksjon, cookie-autentisering, autorisering, rate limiting, middleware og MVC-routing. Kjører også migreringer og eventuell startdata ved oppstart. |
-| `Controllers/LoginController.cs` | Håndterer registrering, innlogging, utlogging, e-postbekreftelse og tilgangsavvisning. Bruker `AccountService` for autentisering og claims. |
-| `Controllers/AccountController.cs` | Håndterer glemt passord, nytt passord og visning av brukerprofil. |
-| `Controllers/ResourcesController.cs` | Håndterer registrering, redigering, arkivering, detaljer og egne ressurser. Kontrollerer innlogging og at brukeren har tilgang til ressursen. |
-| `Controllers/NeedsController.cs` | Håndterer opprettelse, redigering, arkivering, detaljer og visning av ressursbehov. |
-| `Controllers/RequestsController.cs` | Viser forespørsler og lar leverandører eller offentlige aktører svare på og oppdatere forespørsler. |
+| `Program.cs` | Starter applikasjonen og konfigurerer konfigurasjon, MariaDB-tilkobling, Entity Framework Core, avhengighetsinjeksjon, cookie-autentisering, autorisering, rate limiting, middleware og MVC-routing. Kjører også database-migreringer og initialisering av administrator-, offentlig aktør- og demodata ved oppstart. |
+| `Services/AccessFilter.cs` | Kontrollerer at innloggede kontoer fortsatt er aktive, at sikkerhetsstempelet er gyldig, og at brukerens rolle og organisasjonstilgang ikke er endret. |
+| Cookie-autentisering | Lagrer innlogget bruker i en HTTP-only cookie med claims for konto-ID, e-post, navn, rolle, organisasjon og tilgangsnivå. |
+| Rate limiting | Beskytter konto- og organisasjonsrelaterte endepunkter mot for mange forespørsler fra samme IP-adresse. |
+
+### Controllere
+
+Controllerne mottar HTTP-forespørsler, validerer input, kontrollerer tilgang og sender modeller eller ViewModels til Razor Views.
+
+| Komponent | Ansvar |
+| --- | --- |
+| `Controllers/HomeController.cs` | Viser forsiden, informasjonssider og feilsider. |
+| `Controllers/LoginController.cs` | Håndterer registrering, innlogging, utlogging, e-postbekreftelse og sider for manglende tilgang. |
+| `Controllers/AccountController.cs` | Håndterer brukerprofil, glemt passord og opprettelse av nytt passord. |
+| `Controllers/ResourcesController.cs` | Håndterer opprettelse, redigering, arkivering, gjenoppretting, detaljer og egne ressurser. Håndterer også opprettelse av forespørsler på ressurser. |
+| `Controllers/NeedsController.cs` | Håndterer opprettelse, redigering, arkivering, gjenoppretting, detaljer og visning av ressursbehov. |
+| `Controllers/RequestsController.cs` | Viser forespørsler og lar leverandører og offentlige aktører svare på eller avslutte forespørsler. |
 | `Controllers/AvailabilityController.cs` | Viser, oppretter og fjerner tilgjengelighetsperioder for ressurser og frivilligprofiler. |
-| `Controllers/VolunteersController.cs` | Viser frivilligkatalogen og lar private brukere opprette, redigere og arkivere frivilligprofilen sin. |
-| `Controllers/IntrestsController.cs` | Håndterer interesser og påmeldinger knyttet til frivilligoppdrag. Filnavnet følger den eksisterende skrivemåten `Intrests`. |
-| `Controllers/OrganizationsController.cs` | Håndterer søknader om organisasjoner, godkjenning, invitasjoner og administrasjon av organisasjonsmedlemmer. |
-| `Controllers/MapController.cs` | Henter ressurser og behov og gjør dem tilgjengelige som kartdata for kartvisningen. |
-| `Controllers/ExportsController.cs` | Eksporterer tilgjengelige ressurser som CSV og viser en utskriftsvennlig oversikt. |
-| `Controllers/HomeController.cs` | Viser forsiden, informasjonssiden og feilsider. |
-| `DataAccess/ApplicationDbContext.cs` | Kobler applikasjonen til MariaDB gjennom Entity Framework Core og definerer entiteter, relasjoner, nøkler, validering, indekser og standarddata. |
-| `DataAccess/Repositories/IResourceRepository.cs` | Definerer operasjonene repository-laget tilbyr for å hente og administrere ressurser. |
-| `DataAccess/Repositories/ResourceRepository.cs` | Implementerer databaseoperasjoner for ressurser, inkludert henting av eier, lokasjon og ressurstype. |
-| `Services/AccountService.cs` | Håndterer tilgangskontroll for kontoer, hashing av tokens, passordrelaterte lenker, e-post og cookie-baserte claims. |
-| `Services/WorkflowService.cs` | Samler regler for ressurskoblinger, forespørsler, reservasjoner og tilgjengelighetsperioder. Bruker transaksjoner og en databaselås for å hindre samtidige konflikter. |
-| `Models/Entities/*.cs` | Representerer domenedataene som lagres i databasen, blant annet kontoer, organisasjoner, ressurser, behov, reservasjoner, frivillige og ferdigheter. |
-| `Models/*ViewModel.cs` | Input- og presentasjonsmodeller med validering for skjemaer og visning av data i views. |
-| `Views/**/*.cshtml` | Razor Views som rendrer HTML-sidene og skjemaene i MVC-applikasjonen. |
+| `Controllers/VolunteersController.cs` | Viser frivilligkatalogen og lar private brukere opprette, redigere, arkivere og gjenopprette egen frivilligprofil. |
+| `Controllers/IntrestsController.cs` | Filnavnet følger eksisterende skrivemåte `Intrests`, mens controller-klassen heter `InterestsController`. Håndterer visning av frivilligpåmeldinger, opprettelse av påmeldinger og svar på påmeldinger. |
+| `Controllers/OrganizationsController.cs` | Håndterer organisasjonssøknader, godkjenning, avslag, sperring, invitasjoner og administrasjon av organisasjonsmedlemmer. |
+| `Controllers/MapController.cs` | Henter ressurser og ressursbehov og gjør dem tilgjengelige som kartdata. Støtter også filtrering på ressurser som er tilgjengelige nå. |
+| `Controllers/ExportsController.cs` | Eksporterer ressurser som CSV og viser en utskriftsvennlig ressursoversikt. |
+
+### Tjenester
+
+| Komponent | Ansvar |
+| --- | --- |
+| `Services/AccountService.cs` | Håndterer kontotilgang, kontroll av aktive kontoer, generering og hashing av tokens, passordlenker, e-postbekreftelse, SMTP-utsending og opprettelse av cookie-baserte claims. |
+| `Services/WorkflowService.cs` | Samler forretningsregler for forespørsler, ressurskoblinger, reservasjoner, frivilligpåmeldinger og tilgjengelighetsperioder. Bruker database-transaksjoner og en radlås i `AppWriteLock` for å hindre samtidige konflikter. |
+| `ResourceAvailability` | Beregner tilgjengelighetsstatus for ressurser basert på tilgjengelighetsperioder, arkivering og eksisterende reservasjoner. |
+| `ResourceTypeIcon` | Velger ikon basert på ressurskategori og ressursnavn. |
+
+### Datatilgang
+
+| Komponent | Ansvar |
+| --- | --- |
+| `DataAccess/ApplicationDbContext.cs` | Entity Framework Core-kontekst for MariaDB. Definerer entiteter, primærnøkler, fremmednøkler, relasjoner, validering, indekser og standarddata. |
+| `DataAccess/Repositories/IResourceRepository.cs` | Definerer operasjonene repository-laget tilbyr for å hente ressurser. |
+| `DataAccess/Repositories/ResourceRepository.cs` | Implementerer databaseforespørsler for ressurser, inkludert eier, lokasjon og ressurstype. |
+| `Migrations/` | Inneholder Entity Framework Core-migreringer som beskriver endringer i databasestrukturen. |
+| `App_Data/` | Lagrer databeskyttelsesnøkler dersom `DataDirectory` ikke er konfigurert på en annen måte. |
+
+### Domenemodeller og ViewModels
+
+| Komponent | Ansvar |
+| --- | --- |
+| `Models/Entities/*.cs` | Representerer dataene som lagres i databasen, blant annet kontoer, organisasjoner, ressurser, ressursbehov, lokasjoner, reservasjoner, frivilligprofiler og ferdigheter |
+| `Models/*ViewModel.cs` | Input- og presentasjonsmodeller for skjemaer og visninger. Modellene inneholder validering av brukerinput og begrenser hvilke data som sendes mellom Views og Controllere. |
+
+### Visningslaget
+
+| Komponent | Ansvar |
+| --- | --- |
+| `Views/**/*.cshtml` | Razor Views som rendrer HTML-sidene, skjemaene, kartvisningen, ressursinformasjon, brukerprofilen og administrasjonssidene. |
+| `Views/Shared/_Layout.cshtml` | Felles layout med navigasjon, innloggingsinformasjon, rollebaserte menyer, Bootstrap, Font Awesome og Leaflet. |
+| `ViewComponents` | Viser dynamisk informasjon i navigasjonen, blant annet antall forespørsler og frivilligpåmeldinger. |
 | `wwwroot/` | Inneholder statiske filer som CSS, JavaScript, Bootstrap, Leaflet, bilder og andre frontend-ressurser. |
 
+Tilgang kontrolleres med MVC-attributter som `[Authorize]`, rollebegrensninger, claims og `AccessFilter`. Offentlige kontoer kan i tillegg ha tilgangsnivået `Lesetilgang`, som begrenser opprettelse og endring av data.
 
 
-### Lagring av data
+### Roller og tilgang
 
-Ressursene lagres permanent i en MySQL-database gjennom Entity Framework Core til MariaDB i docker. Datamodellen inneholder blant annet tabeller for Account, Location, ProviderAccount, Resource og ResourceType.
+Applikasjonen bruker følgende hovedroller:
 
-Databaseforbindelsen konfigureres gjennom `ConnectionStrings:DefaultConnection`, og migreringer kjøres automatisk når applikasjonen starter.
+| Rolle | Beskrivelse |
+| --- | --- |
+| `Private` | Leverandør som kan registrere ressurser og frivilligprofil, administrere tilgjengelighet og svare på forespørsler. |
+| `Public` | Offentlig aktør som kan se ressurser, opprette behov, sende forespørsler og administrere frivilligpåmeldinger. |
+| `Platform` | Systemansvarlig som kan behandle organisasjonssøknader og administrere organisasjoner og medlemmer. |
 
+## Lagring av data
 
-## 4. Testing
+Data lagres permanent i en MariaDB-database som kjører i Docker. Entity Framework Core brukes som ORM og håndterer spørringer, relasjoner og migreringer.
+
+Sentrale tabeller og entiteter inkluderer:
+
+- `Account`
+- `ProviderAccount`
+- `PublicOrganization`
+- `PublicActorAccount`
+- `Location`
+- `Resource`
+- `ResourceType`
+- `ResourceNeed`
+- `Availability`
+- `VolunteerProfile`
+- `Skill`
+- `Reservation`
+- `ResourceMatch`
+- `VolunteerInterest`
+- `OrganizationInvitation`
+- `AccountToken`
+- `AuditEntry`.
+
+## 5. Testing
 
 | ID | Testscenario | Forventet resultat | Faktisk resultat | Status |
 | --- | --- | --- | --- | --- |
@@ -217,7 +291,7 @@ Organisasjoner og plattformadministratorer kan:
 
 - Administrere organisasjonstilgang
 - Invitere offentlige aktører
-  Behandle og godkjenne organisasjoner
+- Behandle og godkjenne organisasjoner
 - Administrere brukere og tilganger
 
 
@@ -273,7 +347,7 @@ Personen reagerte litt på det å finne knappen for å legge til ressurs, og bru
 Hva vi forbedret: Vi la til en knapp som henter brukerens nåværende GPS-posisjon. Knappen er tilgjengelig både når brukeren registrerer en ressurs og når brukeren melder et behov. Vi la også til knappen «Legg til ressurs» direkte på kartet, slik at brukeren kan starte registreringen derfra.
 
 ## Vår bruk av AI:
-Dokumentasjon på vårres bruk a KI i prosjektet fra ide til koding i Github (bruksområder, verktøy, prompt kommandoer)
+Dokumentasjon på vårres bruk a KI i prosjektet fra ide til koding i Github (bruksområder, verktøy og prompt-eksempler)
 
 ### Martin
 Jeg har brukt KI som støtte til å forstå programmering i praksis. Leser først koden som KI svarer og prøver å forstå hva den går ut på. Hender det at jeg møter noe nye koder, funksjoner eller logikk, så ber jeg KI om å forklare hva den aktuelle kodelinjen sin funksjon er, eventuelt hvordan det henger sammen med applikasjonen. Som MVC. Samtidig gjør jeg litt research og spør LA om hjelp når det skjer.
