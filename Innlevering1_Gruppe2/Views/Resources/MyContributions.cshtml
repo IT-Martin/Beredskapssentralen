@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Mine bidrag";
     var statuses = (Dictionary<int, string>)ViewBag.ResourceStatuses;
+    var futureReservations = (Dictionary<int, DateTime>)ViewBag.FutureReservations;
 }
 
 <div class="management-page">
@@ -13,7 +14,7 @@
             <p class="text-muted mb-0">Ressursene du deler, med tilgjengelighet og oppfølging på ett sted.</p>
         </div>
         <a class="btn btn-primary" asp-action="Register">
-            <i class="fa-solid fa-box-open" aria-hidden="true"></i> Registrer ressurs
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> Registrer ressurs
         </a>
     </div>
 
@@ -53,10 +54,14 @@
                             <span class="category-icon @Reachout.Models.ResourceTypeIcon.CategoryClass(resource.ResourceType.category_name)" aria-hidden="true">
                                 <i class="@Reachout.Models.ResourceTypeIcon.For(resource.ResourceType.category_name, resource.resource_name)"></i>
                             </span>
-                            <span class="status-pill">@statuses[resource.resource_id]</span>
+                            <span class="status-pill">@if (statuses[resource.resource_id] == "Reservert nå") { <i class="fa-solid fa-lock" aria-hidden="true"></i> } @statuses[resource.resource_id]</span>
                         </div>
                         <h2><a href="/Resources/Details/@resource.resource_id">@resource.resource_name</a></h2>
                         <p class="resource-description">@resource.ResourceType.category_name · @resource.Location.address_or_area</p>
+                        @if (!resource.archived && futureReservations.TryGetValue(resource.resource_id, out var nextReservation))
+                        {
+                            <p class="resource-description"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Reservert senere fra @nextReservation.ToString("dd.MM.yyyy HH:mm")</p>
+                        }
                         <p class="resource-description">@(string.IsNullOrWhiteSpace(resource.description) ? "Ingen beskrivelse lagt til." : resource.description)</p>
 
                         <div class="resource-actions">
