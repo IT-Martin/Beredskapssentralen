@@ -7,7 +7,7 @@ public class ResourceEditViewModel
 
     [MaxLength(500)]
     public string? Address { get; set; } = string.Empty;
-    public DateTime Start { get; set; } = DateTime.Today.AddDays(1);
+    public DateTime Start { get; set; } = DateTime.Now;
     public DateTime End { get; set; } = DateTime.Today.AddMonths(1);
     public IFormFile? Photo { get; set; }
     public bool RemovePhoto { get; set; }

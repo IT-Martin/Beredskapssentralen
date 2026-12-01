@@ -302,6 +302,19 @@ public class WorkflowServiceTests : IAsyncLifetime
         Assert.Equal("Trenger traktoren", reservation.message);
     }
 
+    [Fact]
+    public async Task RequestAsync_CreatesReservationWithoutNeed()
+    {
+        var result = await service.RequestAsync(resource.resource_id, null, actor.account_id,
+            start.AddHours(1), start.AddHours(2), "Uten behov");
+
+        Assert.Null(result);
+        context.ChangeTracker.Clear();
+        var reservation = await context.Reservations.Include(item => item.ResourceMatch).SingleAsync();
+        Assert.Null(reservation.ResourceMatch.resource_need_id);
+        Assert.Equal("Venter på svar", reservation.reservation_status);
+    }
+
     // Test 9:
     // En godtatt reservasjon skal hindre dobbeltbooking.
     [Fact]

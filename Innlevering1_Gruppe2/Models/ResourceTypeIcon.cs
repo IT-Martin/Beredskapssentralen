@@ -27,6 +27,7 @@ public static class ResourceTypeIcon
             if (name.Contains("brannbil")) return "custom-icon icon-firetruck";
             if (name.Contains("lastebil")) return "fa-solid fa-truck";
             if (name.Contains("båt") || name.Contains("baat") || name.Contains("skip")) return "fa-solid fa-ship";
+            if (name == "bil" || name.Contains("personbil")) return "fa-solid fa-car";
         }
 
         if (category is "utstyr" or "verktøy" or "verktoy")
@@ -37,7 +38,8 @@ public static class ResourceTypeIcon
 
         return categoryName?.Trim().ToLowerInvariant() switch
         {
-            "kjøretøy" or "kjoeretoy" or "bil" => "fa-solid fa-truck",
+            "kjøretøy" or "kjoeretoy" => "fa-solid fa-truck",
+            "bil" => "fa-solid fa-car",
             "heisekran" or "kran" => "custom-icon icon-crane",
             "frivillige" or "frivillig" => "fa-solid fa-people-group",
             "tilhenger" => "fa-solid fa-trailer",
