@@ -33,13 +33,13 @@ public class WorkflowService
         return ChangeAsync(async () =>
         {
             var resource = await context.Resources.SingleOrDefaultAsync(resource => resource.resource_id == resourceId && !resource.archived);
-            var need = await context.ResourceNeeds.SingleOrDefaultAsync(need => need.resource_need_id == needId && need.public_actor_account_id == accountId && !need.archived && need.status != "Løst");
-            if (resource == null || need == null || resource.availability_status == "Ikke tilgjengelig")
+            var need = needId.HasValue ? await context.ResourceNeeds.SingleOrDefaultAsync(need => need.resource_need_id == needId && need.public_actor_account_id == accountId && !need.archived && need.status != "Løst") : null;
+            if (resource == null || (needId.HasValue && need == null) || resource.availability_status == "Ikke tilgjengelig")
             {
                 return "Velg en tilgjengelig ressurs og ett av dine åpne behov.";
             }
 
-            if (need.deadline.HasValue && need.deadline < DateTime.Now)
+            if (need?.deadline.HasValue == true && need.deadline < DateTime.Now)
             {
                 return "Svarfristen for behovet er utløpt.";
             }
@@ -49,14 +49,15 @@ public class WorkflowService
                 return "Velg et fremtidig tidsrom med slutt etter start.";
             }
 
-            if (resource.resource_type_id != need.resource_type_id || start < need.required_start || end > need.required_end)
+            // Forespørselen må gjelde riktig type ressurs og ligge innenfor behovets tidsrom.
+            if (need != null && (resource.resource_type_id != need.resource_type_id || start < need.required_start || end > need.required_end))
             {
                 return "Velg samme kategori og et tidsrom innenfor behovets periode.";
             }
 
-            if (await context.ResourceMatches.AnyAsync(match => match.resource_need_id == needId))
+            if (needId.HasValue && await context.Reservations.AnyAsync(reservation => reservation.ResourceMatch.resource_need_id == needId && (reservation.reservation_status == "Venter på svar" || reservation.reservation_status == "Godtatt")))
             {
-                return "Behovet har allerede en ressurskobling. Åpne den eksisterende forespørselen. Et separat ressursbehov må registreres som et nytt behov.";
+                return "Behovet har allerede en aktiv forespørsel eller reservasjon.";
             }
 
             if (!await context.AvailabilityPeriods.AnyAsync(period => period.resource_id == resourceId && period.available_from <= start && period.available_to >= end))
@@ -64,6 +65,7 @@ public class WorkflowService
                 return "Tidsrommet er utenfor ressursens tilgjengelighet.";
             }
 
+            // Tidsrom som bare møtes i endepunktet regnes ikke som overlappende.
             if (await context.Reservations.AnyAsync(reservation => reservation.ResourceMatch.resource_id == resourceId && (reservation.reservation_status == "Godtatt" || reservation.public_actor_account_id == accountId && reservation.reservation_status == "Venter på svar") && reservation.requested_start < end && reservation.requested_end > start))
             {
                 return "Tidsrommet overlapper en reservasjon eller din eksisterende forespørsel.";
@@ -98,9 +100,10 @@ public class WorkflowService
                     return "Ingen gyldig endring.";
                 }
 
+                // Tilgjengelighet må sjekkes på nytt: den kan ha endret seg mens forespørselen ventet.
                 if (status == "Godtatt")
                 {
-                    if (match.Resource.archived || match.Resource.availability_status == "Ikke tilgjengelig" || match.ResourceNeed.archived || match.ResourceNeed.status == "Løst" || reservation.requested_start <= DateTime.Now)
+                    if (match.Resource.archived || match.Resource.availability_status == "Ikke tilgjengelig" || (match.ResourceNeed != null && (match.ResourceNeed.archived || match.ResourceNeed.status == "Løst")) || reservation.requested_start <= DateTime.Now)
                     {
                         return "Ressursen, behovet eller tidsrommet er ikke lenger tilgjengelig.";
                     }
@@ -125,12 +128,13 @@ public class WorkflowService
             match.match_status = status;
             match.assessed_at = DateTime.UtcNow;
             await context.SaveChangesAsync();
+            // Behovet er tildelt så lenge det har en godtatt reservasjon.
             var assigned = await context.Reservations.AnyAsync(other => other.ResourceMatch.resource_need_id == match.resource_need_id && other.reservation_status == "Godtatt");
-            if (assigned)
+            if (assigned && match.ResourceNeed != null)
             {
                 match.ResourceNeed.status = "Tildelt";
             }
-            else if (match.ResourceNeed.status == "Tildelt")
+            else if (match.ResourceNeed?.status == "Tildelt")
             {
                 match.ResourceNeed.status = "Vurderes";
             }
@@ -230,6 +234,7 @@ public class WorkflowService
                 return "Ressursen finnes ikke.";
             }
 
+            // Aktive forespørsler må avklares før ressursen skjules fra oversikten.
             if (!restore && await context.Reservations.AnyAsync(reservation => reservation.ResourceMatch.resource_id == id && (reservation.reservation_status == "Godtatt" || reservation.reservation_status == "Venter på svar")))
             {
                 return "Avklar aktive forespørsler før arkivering.";

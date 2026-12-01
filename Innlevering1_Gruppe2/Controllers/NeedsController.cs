@@ -182,4 +182,50 @@ public class NeedsController : Controller
         await transaction.CommitAsync();
         return RedirectToAction(nameof(Index), new { archived = !restore });
     }
+
+    [Authorize(Roles = "Public"), HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id)
+    {
+        await using var transaction = await context.Database.BeginTransactionAsync();
+
+        await context.Database.ExecuteSqlRawAsync(
+            "SELECT Id FROM AppWriteLock WHERE Id=1 FOR UPDATE");
+
+        var need = await context.ResourceNeeds
+            .SingleOrDefaultAsync(need =>
+                need.resource_need_id == id &&
+                need.public_actor_account_id == AccountId &&
+                !need.archived);
+
+        if (need == null)
+        {
+            return NotFound();
+        }
+
+        // Kontroller om behovet har tilknyttede frivilliginteresser
+        var hasInterests = await context.VolunteerInterests
+            .AnyAsync(interest => interest.resource_need_id == id);
+
+        // Kontroller om behovet har tilknyttede ressurskoblinger
+        var hasMatches = await context.ResourceMatches
+            .AnyAsync(match => match.resource_need_id == id);
+
+        if (hasInterests || hasMatches)
+        {
+            TempData["Message"] =
+                "Behovet kan ikke slettes fordi det har tilknyttede forespørsler, ressurskoblinger eller frivilliginteresser.";
+
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        context.ResourceNeeds.Remove(need);
+
+        await context.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        TempData["Message"] = "Behovet ble slettet.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
 }

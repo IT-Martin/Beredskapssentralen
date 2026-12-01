@@ -97,6 +97,8 @@ details[open] summary { margin-bottom:14px; }
 .resource-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr)); gap:20px; }
 .resource-card { height:100%; }
 .resource-card-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.resource-card-heading .category-icon { width:54px; height:54px; font-size:1.4rem; }
+.resource-card-labels { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; }
 .resource-card h2 { font-size:1.17rem; margin:12px 0; }
 .resource-type,.status-pill { display:inline-flex; align-items:center; gap:5px; border-radius:6px; font-size:.7rem; font-weight:600; padding:4px 8px; }
 .resource-type { color:var(--green); background:var(--green-soft); }
@@ -143,17 +145,35 @@ details[open] summary { margin-bottom:14px; }
 .legend-dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--green); }
 .legend-need { background:var(--brand); }
 .resource-marker-container { display:flex; justify-content:center; align-items:flex-start; padding-top:3px; background:transparent; border:0; }
-.map-category-water { --category-color: #06b6d4; --category-ink:#fff; }
+.map-category-water { --category-color: #0e7490; --category-ink:#fff; }
 .map-category-power { --category-color:#b49352; --category-ink:#251e12; }
 .map-category-vehicle { --category-color: #1f4288; --category-ink:#fff; }
 .map-category-equipment { --category-color: #337c4a; --category-ink:#fff; }
 .map-category-building { --category-color: #0e0f13; --category-ink:#fff; }
 .map-category-other { --category-color: #7a7878; --category-ink:#fff; }
 .map-category-volunteer { --category-color: #9333ea; --category-ink:#fff; }
-.map-page .category-icon { background:var(--category-color,#536273); color:var(--category-ink,#fff); }
+.category-icon[class*="map-category-"],.resource-type[class*="map-category-"] { background:var(--category-color,#536273); color:var(--category-ink,#fff); }
+
+/* Kortene bruker samme kategorifarger som kartet, med en lys bakgrunn rundt ikonet. */
+.resource-card-heading .category-icon[class*="map-category-"] {
+    color:var(--card-icon-color, var(--category-color));
+    background:color-mix(in srgb, var(--category-color) 14%, white);
+}
+.resource-card-heading .map-category-power { --card-icon-color:#80621f; }
+.resource-card-heading .map-category-other { --card-icon-color:#626262; }
+[data-bs-theme="dark"] .resource-card-heading .category-icon[class*="map-category-"] {
+    color:color-mix(in srgb, var(--category-color) 65%, white);
+    background:color-mix(in srgb, var(--category-color) 26%, #181818);
+}
+
 .resource-marker { display:flex; align-items:center; justify-content:center; width:38px; height:38px; background:var(--category-color,#536273); color:var(--category-ink,#fff); border:3px solid white; border-radius:50% 50% 50% 8px; transform:rotate(-45deg); box-shadow:0 3px 10px #20332f35; }
 .resource-marker.marker-need { border-radius:6px; transform:none; }
 .resource-marker-glyph { transform:rotate(45deg); font-size:1rem; }
+.custom-icon { display:inline-block; width:1.2em; height:1.2em; flex-shrink:0; background-color:currentColor; mask:var(--icon-image) center / contain no-repeat; -webkit-mask:var(--icon-image) center / contain no-repeat; }
+.icon-backhoe { --icon-image:url('/icons/backhoe.svg'); }
+.icon-crane { --icon-image:url('/icons/crane.svg'); }
+.icon-drone { --icon-image:url('/icons/drone.svg'); }
+.icon-firetruck { --icon-image:url('/icons/firetruck.svg'); }
 .need-urgent { --priority-color:#b4232a; }
 .need-normal { --priority-color: #e3ac03; }
 .need-planned { --priority-color:#6b7280; }
@@ -607,3 +627,6 @@ summary { min-height:44px; padding:10px 0; }
 [data-bs-theme="dark"] .pending-tasks { background: var(--green-soft); }
 [data-bs-theme="dark"] .leaflet-popup-content a { color: #356854; }
 [data-bs-theme="dark"] .leaflet-popup-content > div > div { color: #606e68; }
+
+/* Antall forespørsler som venter på svar. */
+.request-count { display:inline-flex; align-items:center; justify-content:center; min-width:20px; height:20px; padding:0 5px; margin-left:4px; border-radius:10px; background:#a02d30; color:#fff; font-size:.7rem; font-weight:700; line-height:1; }

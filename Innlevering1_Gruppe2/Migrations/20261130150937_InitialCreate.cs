@@ -652,8 +652,7 @@ namespace Innlevering1_Gruppe2.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_ResourceMatch_resource_need_id",
                 table: "ResourceMatch",
-                column: "resource_need_id",
-                unique: true);
+                column: "resource_need_id");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ResourceMatch_resource_need_id_public_actor_account_id",

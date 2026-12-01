@@ -109,7 +109,7 @@ namespace Reachout.DataAccess
             modelBuilder.Entity<VolunteerInterest>().HasOne(entity => entity.VolunteerProfile).WithMany().HasForeignKey(entity => entity.volunteer_profile_id).OnDelete(DeleteBehavior.Restrict);
             modelBuilder.Entity<VolunteerInterest>().HasOne(entity => entity.ResourceNeed).WithMany().HasForeignKey(entity => entity.resource_need_id).OnDelete(DeleteBehavior.Restrict);
             modelBuilder.Entity<ResourceMatch>().HasKey(entity => entity.resource_match_id);
-            modelBuilder.Entity<ResourceMatch>().HasIndex(entity => entity.resource_need_id).IsUnique();
+            modelBuilder.Entity<ResourceMatch>().HasIndex(entity => entity.resource_need_id);
             modelBuilder.Entity<ResourceMatch>().HasOne(entity => entity.Resource).WithMany().HasForeignKey(entity => entity.resource_id).OnDelete(DeleteBehavior.Restrict);
             modelBuilder.Entity<ResourceMatch>().HasOne(entity => entity.ResourceNeed).WithMany().HasForeignKey(entity => new { entity.resource_need_id, entity.public_actor_account_id }).HasPrincipalKey(need => new { need.resource_need_id, need.public_actor_account_id }).OnDelete(DeleteBehavior.Restrict);
             modelBuilder.Entity<ResourceMatch>().HasOne(entity => entity.PublicActorAccount).WithMany().HasForeignKey(entity => entity.public_actor_account_id).OnDelete(DeleteBehavior.Restrict);

@@ -46,7 +46,14 @@
             {
                 <article class="resource-card card" data-item data-name="@need.title" data-category="@need.ResourceType.category_name" data-place="@need.Location.address_or_area">
                     <div class="card-body">
-                        <div class="resource-card-heading"><span class="category-icon category-need"><i class="@ResourceTypeIcon.For(need.ResourceType.category_name, need.title)" aria-hidden="true"></i></span><span class="status-pill">@(need.priority == "Haster" ? "Haster" : need.status)</span></div>
+                        <div class="resource-card-heading">
+                            <span class="category-icon @ResourceTypeIcon.CategoryClass(need.ResourceType.category_name)" aria-hidden="true"><i class="@ResourceTypeIcon.For(need.ResourceType.category_name, need.title)"></i></span>
+                            <div class="resource-card-labels">
+                                @if (need.archived) { <span class="status-pill">Arkivert</span> }
+                                <span class="status-pill">Status: @need.status</span>
+                                <span class="status-pill">Prioritet: @need.priority</span>
+                            </div>
+                        </div>
                         <h2>@need.title</h2>
                         <p class="resource-description">@need.ResourceType.category_name · @need.Location.address_or_area</p>
                         <div class="resource-meta"><span><i class="fa-regular fa-calendar" aria-hidden="true"></i> @need.required_start.ToString("dd.MM.yyyy HH:mm") – @need.required_end.ToString("dd.MM.yyyy HH:mm")</span></div>

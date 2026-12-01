@@ -17,26 +17,30 @@ public static class ResourceTypeIcon
         var category = categoryName?.Trim().ToLowerInvariant() ?? "";
         var name = resourceName?.Trim().ToLowerInvariant() ?? "";
 
-// Traktorikon kun innenfor kjøretøy
-        if ((category == "kjøretøy" || category == "kjoeretoy" || category == "bil")
-            && name.Contains("traktor"))
+        if (category is "kjøretøy" or "kjoeretoy" or "bil")
         {
-            return "fa-solid fa-tractor";
+            if (name.Contains("helikopter")) return "fa-solid fa-helicopter";
+            if (name.Contains("traktor")) return "fa-solid fa-tractor";
+            if (name.Contains("buss")) return "fa-solid fa-bus";
+            if (name.Contains("gravemaskin")) return "custom-icon icon-backhoe";
+            if (name.Contains("ambulanse")) return "fa-solid fa-truck-medical";
+            if (name.Contains("brannbil")) return "custom-icon icon-firetruck";
+            if (name.Contains("lastebil")) return "fa-solid fa-truck";
+            if (name.Contains("båt") || name.Contains("baat") || name.Contains("skip")) return "fa-solid fa-ship";
         }
 
-// Droneikon kun innenfor utstyr
-        if ((category == "utstyr" || category == "verktøy" || category == "verktoy")
-            && name.Contains("drone"))
+        if (category is "utstyr" or "verktøy" or "verktoy")
         {
-            return "fa-solid fa-helicopter";
+            if (name.Contains("drone")) return "custom-icon icon-drone";
+            if (name.Contains("førstehjelp") || name.Contains("forstehjelp")) return "fa-solid fa-kit-medical";
         }
 
         return categoryName?.Trim().ToLowerInvariant() switch
         {
-            "kjøretøy" or "kjoeretoy" or "bil" => "fa-solid fa-car-side",
-            "heisekran" or "kran" => "fa-solid fa-tower-observation",
+            "kjøretøy" or "kjoeretoy" or "bil" => "fa-solid fa-truck",
+            "heisekran" or "kran" => "custom-icon icon-crane",
             "frivillige" or "frivillig" => "fa-solid fa-people-group",
-            "tilhenger" => "fa-solid fa-truck",
+            "tilhenger" => "fa-solid fa-trailer",
             "lokaler" => "fa-solid fa-building",
             "strøm" => "fa-solid fa-bolt",
             "vann" => "fa-solid fa-droplet",

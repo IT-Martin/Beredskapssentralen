@@ -24,13 +24,7 @@
                     <span>Beredskapssentralen<span class="brand-caption">RESSURSER · BEREDSKAP</span></span>
                 </a>
 
-                @if (User.Identity?.IsAuthenticated == true)
-                {
-                    <span class="nav-link d-lg-none ms-auto me-2 d-inline-flex align-items-center" aria-hidden="true">
-                        <i class="fa-solid fa-bell"></i>
-                    </span>
-                }
-                <button class="navbar-toggler"
+                <button class="navbar-toggler ms-auto"
                         type="button"
                         data-bs-toggle="collapse"
                         data-bs-target="#mainNavigation"
@@ -60,11 +54,11 @@
                             {
                                 <li class="nav-item"><a class="nav-link" href="/Needs">Åpne hjelpebehov</a></li>
                             }
-                            <li class="nav-item"><a class="nav-link" href="/Requests">Forespørsler</a></li>
+                            <li class="nav-item">@await Component.InvokeAsync("RequestCount")</li>
                             @if (!User.IsInRole("Private"))
                             {
                                 <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Frivillighet</a>
+                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Frivillighet @await Component.InvokeAsync("InterestCount")</a>
                                     <ul class="dropdown-menu">
                                         <li><a class="dropdown-item" href="/Volunteers">Frivillige</a></li>
                                         <li><a class="dropdown-item" href="/Interests">Frivilligpåmeldinger</a></li>
@@ -74,7 +68,7 @@
                             @if (User.IsInRole("Private") || User.FindFirst("Permission")?.Value != "Lesetilgang")
                             {
                                 <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Mer</a>
+                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Mer @if (User.IsInRole("Private")) { @await Component.InvokeAsync("InterestCount") }</a>
                                     <ul class="dropdown-menu">
                                         @if (User.IsInRole("Private"))
                                         {
@@ -103,7 +97,6 @@
                                 <i class="fa-regular fa-user" aria-hidden="true"></i>
                                 @(User.IsInRole("Platform") ? "Systemansvarlig" : User.IsInRole("Private") ? "Leverandør" : "Offentlig aktør")
                             </span>
-                            <span class="nav-link d-none d-lg-inline-flex" aria-hidden="true"><i class="fa-solid fa-bell"></i></span>
                             <a class="nav-link" asp-controller="Account" asp-action="Profile">Min konto</a>
                             <form asp-controller="Login" asp-action="Logout" method="post">
                                 @Html.AntiForgeryToken()
