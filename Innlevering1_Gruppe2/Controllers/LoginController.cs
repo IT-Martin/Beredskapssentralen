@@ -37,8 +37,8 @@ public class LoginController : Controller
         return View(new LoginViewModel());
     }
 
-    [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Index(LoginViewModel model)
+    [HttpPost, ValidateAntiForgeryToken] //Anti CSRF Tokens
+    public async Task<IActionResult> Index(LoginViewModel model) 
     {
         if (!ModelState.IsValid)
         {
@@ -106,7 +106,7 @@ public class LoginController : Controller
         return View(model);
     }
 
-    [HttpPost, ValidateAntiForgeryToken]
+    [HttpPost, ValidateAntiForgeryToken] //Anti CSRF Tokens
     public async Task<IActionResult> Register(AccountRegistrationViewModel model)
     {
         if (!ModelState.IsValid)
@@ -193,7 +193,7 @@ public class LoginController : Controller
         return View();
     }
 
-    [HttpPost, ValidateAntiForgeryToken, ActionName("Confirm")]
+    [HttpPost, ValidateAntiForgeryToken, ActionName("Confirm")] //Anti CSRF Tokens
     public async Task<IActionResult> ConfirmPost(string token)
     {
         var hash = AccountService.Hash(token ?? string.Empty);
@@ -218,7 +218,7 @@ public class LoginController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    [HttpPost, ValidateAntiForgeryToken]
+    [HttpPost, ValidateAntiForgeryToken] //Anti CSRF Tokens
     public async Task<IActionResult> ResendConfirmation(string? email)
     {
         var account = await context.Accounts.SingleOrDefaultAsync(account => account.email == (email ?? string.Empty).Trim().ToLowerInvariant() && !account.email_confirmed && account.account_type == "Public");
@@ -243,7 +243,7 @@ public class LoginController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    [Authorize, HttpPost, ValidateAntiForgeryToken]
+    [Authorize, HttpPost, ValidateAntiForgeryToken] //Anti CSRF Tokens, Autorisering
     public async Task<IActionResult> Logout()
     {
         await HttpContext.SignOutAsync();
