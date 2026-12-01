@@ -78,6 +78,7 @@ public class ResourcesController : Controller
         {
             Request = request ?? new ReservationFormViewModel { ResourceId = id, NeedId = selectedNeed },
             Resource = resource,
+            CurrentStatus = (await ResourceAvailability.GetStatusesAsync(context, new[] { resource }))[id],
             CanEdit = User.IsInRole("Private") && !resource.archived,
             Periods = await context.AvailabilityPeriods.AsNoTracking().Where(period => period.resource_id == id).OrderBy(period => period.available_from).ToListAsync(),
             ReservedPeriods = await context.Reservations.AsNoTracking()
@@ -199,6 +200,7 @@ public class ResourcesController : Controller
         }
 
         var resources = await resourceRepository.GetByAccountIdAsync(accountId.Value);
+        ViewBag.ResourceStatuses = await ResourceAvailability.GetStatusesAsync(context, resources);
         ViewBag.Archived = archived;
         ViewBag.PendingRequests = await context.Reservations.CountAsync(reservation => reservation.reservation_status == "Venter på svar" && reservation.ResourceMatch.Resource.account_id == accountId.Value);
         ViewBag.HasVolunteerProfile = await context.VolunteerProfiles.AnyAsync(profile => profile.account_id == accountId.Value);

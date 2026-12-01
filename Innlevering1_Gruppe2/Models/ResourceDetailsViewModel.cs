@@ -5,6 +5,7 @@ namespace Reachout.Models;
 public class ResourceDetailsViewModel
 {
     public Resource Resource { get; set; } = null!;
+    public string CurrentStatus { get; set; } = string.Empty;
     public List<Availability> Periods { get; set; } = new();
     public List<ReservedPeriod> ReservedPeriods { get; set; } = new();
     public List<ResourceNeed> Needs { get; set; } = new();

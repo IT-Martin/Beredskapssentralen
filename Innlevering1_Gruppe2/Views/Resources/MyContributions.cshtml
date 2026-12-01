@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Mine bidrag";
+    var statuses = (Dictionary<int, string>)ViewBag.ResourceStatuses;
 }
 
 <div class="management-page">
@@ -52,7 +53,7 @@
                             <span class="category-icon @Reachout.Models.ResourceTypeIcon.CategoryClass(resource.ResourceType.category_name)" aria-hidden="true">
                                 <i class="@Reachout.Models.ResourceTypeIcon.For(resource.ResourceType.category_name, resource.resource_name)"></i>
                             </span>
-                            <span class="status-pill">@(resource.archived ? "Arkivert" : resource.availability_status)</span>
+                            <span class="status-pill">@statuses[resource.resource_id]</span>
                         </div>
                         <h2><a href="/Resources/Details/@resource.resource_id">@resource.resource_name</a></h2>
                         <p class="resource-description">@resource.ResourceType.category_name · @resource.Location.address_or_area</p>

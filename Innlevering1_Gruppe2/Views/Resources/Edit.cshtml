@@ -76,7 +76,7 @@
                         <option value="Iveland">Iveland</option>
                     </select>
                 </label>
-                <label class="form-label">Tilgjengelighet<select asp-for="AvailabilityStatus" class="form-select"><option>Tilgjengelig nå</option><option>Etter avtale</option><option>Ikke tilgjengelig</option></select></label>
+                <label class="form-label">Tilgjengelighet<select asp-for="AvailabilityStatus" class="form-select"><option value="Tilgjengelig nå">Tilgjengelig i registrerte perioder</option><option>Etter avtale</option><option>Ikke tilgjengelig</option></select></label>
             </div>
             <p class="field-help">Ved «Etter avtale» avtaler dere bruken med den som sender forespørselen. Forespørsler må fortsatt være innenfor en tilgjengelig periode.</p>
             <p><a href="/Availability/Index/@Model.Id">Endre tilgjengelige perioder</a><br /><span class="field-help">Lagre eventuelle endringer på denne siden før du åpner periodene.</span></p>
