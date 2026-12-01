@@ -173,8 +173,8 @@ Testene dekker validering av registrerings-, innloggings- og ressursmodeller, ik
 | S3 | Lagring av passord | Passordverdien som var lagret i databasen, ble undersøkt. | Passordet var lagret som en hash og ikke som lesbar klartekst. | Lagring som hash er observert. Hashalgoritme og innstillinger er ikke vurdert i denne testen. |
 | S4 | Kryptering under overføring | Wireshark ble brukt til å undersøke trafikken mellom applikasjonen og databasen på port 3307. | Opptaket viste TLS 1.3-forhandling og etterfølgende kryptert trafikk. Ingen passord ble observert i klartekst. | TLS-kryptering ble bekreftet for de undersøkte databaseforbindelsene. |
 
-## Sikkerhet for organisasjoner
-For at organisasjoner skal kunne registrere seg som offentlig aktør, så må de legge inn organisasjonsnummer fra Brønnøysundregistrene. Det må samsvare med sitt organisasjons navn. Administratorer godkjenner de organisasjonene, ut ifra dokumentasjoner de har fått.
+## Sikkerhet ved registrering av offentlige organisasjoner
+Når en organisasjon søker om å bli registrert som offentlig aktør, må den oppgi organisasjonsnummeret sitt. Navnet på søknaden må samsvare med navnet som er registrert fra Brønnøysundregistrene. En administrator vurderer den innsendte dokumentasjon før søknaden eventuelt godkjennes.
 
 ## Brukervennlighetstesting
 
