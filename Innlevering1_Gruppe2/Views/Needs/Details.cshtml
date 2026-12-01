@@ -155,7 +155,7 @@
             <div class="resource-grid">
                 @foreach (var resource in Model.Resources)
                 {
-                    <article class="card resource-card"><div class="card-body"><h3 class="h5">@resource.resource_name</h3><a href="/Resources/Details/@resource.resource_id">Se ressursen <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i></a></div></article>
+                    <article class="card resource-card"><div class="card-body"><h3 class="h5">@resource.resource_name</h3><a href="/Resources/Details/@resource.resource_id?needId=@need.resource_need_id#resource-request">Se ressursen <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i></a></div></article>
                 }
             </div>
         </section>

@@ -3,8 +3,8 @@
     <div class="card-body">
         <span class="status-pill">@(Model.reservation_status == "Godtatt" ? "Bekreftet" : Model.reservation_status)</span>
         <h3 class="h5 mt-2">@Model.ResourceMatch.Resource.resource_name</h3>
-        <p>Behov: <a href="/Needs/Details/@Model.ResourceMatch.resource_need_id">@Model.ResourceMatch.ResourceNeed.title</a>
-        </p>
+        @if (Model.ResourceMatch.ResourceNeed != null) { <p>Behov: <a href="/Needs/Details/@Model.ResourceMatch.resource_need_id">@Model.ResourceMatch.ResourceNeed.title</a></p> }
+        else { <p>Forespørsel uten tilknyttet behov</p> }
         <p>@Model.requested_start.ToString("dd.MM.yyyy HH:mm") – @Model.requested_end.ToString("dd.MM.yyyy HH:mm")</p>
         <p>@Model.message</p>
         <p>@Model.ResourceMatch.Resource.contact_details</p>

@@ -528,7 +528,7 @@ namespace Innlevering1_Gruppe2.Migrations
                     b.Property<int>("resource_id")
                         .HasColumnType("int");
 
-                    b.Property<int>("resource_need_id")
+                    b.Property<int?>("resource_need_id")
                         .HasColumnType("int");
 
                     b.HasKey("resource_match_id");
@@ -907,8 +907,7 @@ namespace Innlevering1_Gruppe2.Migrations
                         .WithMany()
                         .HasForeignKey("resource_need_id", "public_actor_account_id")
                         .HasPrincipalKey("resource_need_id", "public_actor_account_id")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("PublicActorAccount");
 
