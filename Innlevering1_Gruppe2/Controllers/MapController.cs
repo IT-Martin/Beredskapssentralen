@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Reachout.DataAccess;
 using Reachout.DataAccess.Repositories;
 using Reachout.Models;
+using Reachout.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -36,19 +37,12 @@ public class MapController : Controller
     private async Task<List<MapItemViewModel>> GetMapItemsAsync(int accountId, bool availableNow)
     {
         var resources = User.IsInRole("Private") ? await resourceRepository.GetByAccountIdAsync(accountId) : await resourceRepository.GetAllAsync();
-        var now = DateTime.Now;
-        var availableIds = await context.AvailabilityPeriods.AsNoTracking()
-            .Where(period => period.resource_id.HasValue && period.available_from <= now && period.available_to > now)
-            .Select(period => period.resource_id!.Value).Distinct().ToListAsync();
-        var reservedIds = await context.Reservations.AsNoTracking()
-            .Where(reservation => reservation.reservation_status == "Godtatt" && reservation.requested_start <= now && reservation.requested_end > now)
-            .Select(reservation => reservation.ResourceMatch.resource_id).Distinct().ToListAsync();
+        var statuses = await ResourceAvailability.GetStatusesAsync(context, resources);
         var viewModels = resources.Where(resource => !resource.archived).Select(resource => new MapItemViewModel
         {
             Id = resource.resource_id, Name = resource.resource_name, Category = resource.ResourceType.category_name,
             Place = resource.Location.address_or_area,
-            Status = reservedIds.Contains(resource.resource_id) ? "Reservert nå" :
-                resource.availability_status != "Ikke tilgjengelig" && availableIds.Contains(resource.resource_id) ? "Ledig nå" : "Ikke ledig nå",
+            Status = statuses[resource.resource_id],
             Url = "/Resources/Details/" + resource.resource_id, TypeIcon = ResourceTypeIcon.For(resource.ResourceType.category_name, resource.resource_name),
             Latitude = (double)resource.Location.latitude, Longitude = (double)resource.Location.longitude
         }).Where(item => !availableNow || item.Status == "Ledig nå").ToList();

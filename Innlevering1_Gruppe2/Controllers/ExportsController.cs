@@ -1,6 +1,7 @@
 using System.Text;
 using Reachout.DataAccess;
 using Reachout.Models;
+using Reachout.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -28,11 +29,12 @@ public class ExportsController : Controller
             query = query.Where(resource => resource.Location.address_or_area == region);
         }
 
-        var rows = await query.Select(resource => new { resource.resource_name, resource.ResourceType.category_name, resource.Location.address_or_area, resource.Location.latitude, resource.Location.longitude, resource.availability_status }).ToListAsync();
-        var csv = new StringBuilder("Navn;Kategori;Sted;Breddegrad;Lengdegrad;Tilgjengelighet\r\n");
+        var rows = await query.ToListAsync();
+        var statuses = await ResourceAvailability.GetStatusesAsync(context, rows);
+        var csv = new StringBuilder("Navn;Kategori;Sted;Breddegrad;Lengdegrad;Tilgjengelighet nå\r\n");
         foreach (var row in rows)
         {
-            csv.AppendLine(string.Join(';', Cell(row.resource_name), Cell(row.category_name), Cell(row.address_or_area), row.latitude.ToString(System.Globalization.CultureInfo.InvariantCulture), row.longitude.ToString(System.Globalization.CultureInfo.InvariantCulture), Cell(row.availability_status)));
+            csv.AppendLine(string.Join(';', Cell(row.resource_name), Cell(row.ResourceType.category_name), Cell(row.Location.address_or_area), row.Location.latitude.ToString(System.Globalization.CultureInfo.InvariantCulture), row.Location.longitude.ToString(System.Globalization.CultureInfo.InvariantCulture), Cell(statuses[row.resource_id])));
         }
 
         var filename = string.IsNullOrWhiteSpace(region) ? "ressurser.csv" : $"ressurser-{region.ToLowerInvariant()}.csv";
@@ -53,15 +55,17 @@ public class ExportsController : Controller
             query = query.Where(resource => resource.Location.address_or_area == region);
         }
 
-        var resources = await query.OrderBy(resource => resource.Location.address_or_area).ThenBy(resource => resource.resource_name).Select(resource => new ResourceExportRow
+        var items = await query.OrderBy(resource => resource.Location.address_or_area).ThenBy(resource => resource.resource_name).ToListAsync();
+        var statuses = await ResourceAvailability.GetStatusesAsync(context, items);
+        var resources = items.Select(resource => new ResourceExportRow
         {
             Name = resource.resource_name,
             Category = resource.ResourceType.category_name,
             Region = resource.Location.address_or_area,
             Latitude = resource.Location.latitude,
             Longitude = resource.Location.longitude,
-            Availability = resource.availability_status
-        }).ToListAsync();
+            Availability = statuses[resource.resource_id]
+        }).ToList();
 
         return View(new ResourceExportViewModel { Region = region, Resources = resources });
     }

@@ -130,7 +130,7 @@
                     </select>
                 </label>
                 <h2 class="form-section-title">Tilgjengelighet</h2>
-                <label class="form-label d-block">Når kan ressursen brukes?<select asp-for="AvailabilityStatus" class="form-select"><option>Tilgjengelig nå</option><option>Etter avtale</option><option>Ikke tilgjengelig</option></select></label>
+                <label class="form-label d-block">Når kan ressursen brukes?<select asp-for="AvailabilityStatus" class="form-select"><option value="Tilgjengelig nå">Tilgjengelig i registrerte perioder</option><option>Etter avtale</option><option>Ikke tilgjengelig</option></select></label>
                 <p class="field-help">Perioden angir når ressursen kan forespørres. Ved «Etter avtale» avklares bruken med deg.</p>
                 <div class="form-grid period-fields">
                     <label class="form-label">Fra (norsk tid)<input asp-for="Start" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" required /></label>

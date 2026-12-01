@@ -16,7 +16,7 @@
             <span class="resource-type">
                 <i class="@Reachout.Models.ResourceTypeIcon.For(resource.ResourceType.category_name, resource.resource_name)">
                 </i> @resource.ResourceType.category_name</span>
-            <span class="status-pill">@resource.availability_status</span>
+            <span class="status-pill">@Model.CurrentStatus</span>
             @if (canRequest)
             {
                 <p class="mt-3"><a class="btn btn-primary" href="#resource-request">Gå til forespørsel</a></p>
