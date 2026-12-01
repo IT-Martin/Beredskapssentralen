@@ -201,6 +201,14 @@ public class ResourcesController : Controller
 
         var resources = await resourceRepository.GetByAccountIdAsync(accountId.Value);
         ViewBag.ResourceStatuses = await ResourceAvailability.GetStatusesAsync(context, resources);
+        var now = DateTime.Now;
+        var futureReservations = await context.Reservations.AsNoTracking()
+            .Where(reservation => reservation.ResourceMatch.Resource.account_id == accountId.Value
+                && reservation.reservation_status == "Godtatt" && reservation.requested_start > now)
+            .Select(reservation => new { reservation.ResourceMatch.resource_id, reservation.requested_start })
+            .ToListAsync();
+        ViewBag.FutureReservations = futureReservations.GroupBy(reservation => reservation.resource_id)
+            .ToDictionary(group => group.Key, group => group.Min(reservation => reservation.requested_start));
         ViewBag.Archived = archived;
         ViewBag.PendingRequests = await context.Reservations.CountAsync(reservation => reservation.reservation_status == "Venter på svar" && reservation.ResourceMatch.Resource.account_id == accountId.Value);
         ViewBag.HasVolunteerProfile = await context.VolunteerProfiles.AnyAsync(profile => profile.account_id == accountId.Value);
