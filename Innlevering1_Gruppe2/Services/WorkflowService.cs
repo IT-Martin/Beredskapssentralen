@@ -74,7 +74,7 @@ public class WorkflowService
             var match = new ResourceMatch
             {
                 resource_id = resourceId,
-                resource_need_id = needId,
+                resource_need_id = (int)needId,
                 public_actor_account_id = accountId
             };
             context.Reservations.Add(new Reservation { ResourceMatch = match, public_actor_account_id = accountId, requested_start = start, requested_end = end, message = message });

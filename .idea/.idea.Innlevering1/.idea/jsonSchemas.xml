@@ -17,6 +17,9 @@
                   <Item>
                     <option name="path" value="Innlevering1_Gruppe2/appsettings.Local.json" />
                   </Item>
+                  <Item>
+                    <option name="path" value="Innlevering1_Gruppe2/appsettings.Development.json" />
+                  </Item>
                 </list>
               </option>
             </SchemaInfo>
