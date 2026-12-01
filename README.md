@@ -71,7 +71,7 @@ Kommandoen bruker prosjektets eksisterende migreringer til å opprette eller opp
 
 ### Konfigurer tilkoblingen for applikasjonen
 
-Når migreringene er fullført, endrer du `Server` i tilkoblingsstrengen til `host.docker.internal`:
+Når migreringene er fullført, endrer du det til dette:
 
 ```json
 "ConnectionStrings": {
