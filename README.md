@@ -91,6 +91,11 @@ Logge inn som offentlig konto:
 - E-post: `offentlig@test.no`
 - Passord: `offentligoffentligoffentlig`
 
+Logge inn som Administrasjons konto:
+
+- E-post: `admin@test.no`
+- Passord: `adminadminadmin`
+
 Kontoen er i appsettings.Development.json
 
 ### Lokal testing av organisasjonssøknad og invitasjon
