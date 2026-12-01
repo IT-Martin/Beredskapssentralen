@@ -48,11 +48,11 @@ Denne brukeren har kun tilgang til resourcedb, å ikke andre databaser i mariadb
 
 ### Konfigurer tilkoblingen for migreringer
 
-Åpne `appsettings.json` og oppdater `ConnectionStrings`. Behold de øvrige innstillingene i filen.
+Åpne `appsettings.json` og oppdater `ConnectionStrings`.
 
 ```json
 "ConnectionStrings": {
-  "DefaultConnection": "Server=127.0.0.1;Port=3307;Database=resourcedb;User=beredskap_app;Password=hemmeligpassord;"
+  "DefaultConnection": "Server=127.0.0.1;Port=3307;Database=resourcedb;User=root;Password=Password;"
 }
 ```
 
