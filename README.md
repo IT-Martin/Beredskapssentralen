@@ -1,8 +1,8 @@
 <h1 align="center">Innlevering1</h1>
 
-> Gruppe 2 holde på å utvikle en **ASP.NET Core MVC-applikasjon** for å registrere med visning av ressurser på et kart.
+> Gruppe 2 utvikler en **ASP.NET Core MVC-applikasjon** for å registrere ressurser og vise de på et kart.
 
-Brukeren kan skrive inn et ressursnavn, velge en kartposisjon og registrere ressursen. Navn og koordinater vises deretter på en egen resultatside. Registrerte ressurser kan også vises samlet på kartet.
+Brukeren kan skrive inn et ressursnavn, velge kategori, sette posisjon på kartet, og registrere ressursen. Navn og koordinater vises deretter på en egen resultatside. Registrerte ressurser kan også vises samlet på kartet. Ressurser kan bare ses av offentlige aktører og leverandøren som la inn ressursen.
 
 ---
 
@@ -180,12 +180,12 @@ Testene dekker validering av registrerings-, innloggings- og ressursmodeller, ik
 Begge testpersonene fikk samme oppgave i Beredskapssentralen: «Tenk deg at du har et aggregat du kan låne ut. Registrer det slik at andre kan se hvor det er tilgjengelig.» Vi ba dem starte på forsiden og observerte hvordan de fant registreringsskjemaet, fylte ut ressursinformasjonen og valgte en plassering på kartet. 
 
 ### Bruker test 1
-Personen fikk til å legge inn ressurs. Det tok litt tid å lete på hvor på siden man kan legge til ressursen hen. Inne på registrer ressurs, fant brukeren greit ut hvordan man legger inn informasjon for å registrere aggregat.
+Personen fikk til å legge inn ressurs. Det tok litt tid å finne hvor på siden man kan legge til ressursen. Inne på registrer ressurs, fant brukeren greit ut hvordan man legger inn informasjon for å registrere aggregat.
 
 Hva vi forbedret: Vi la til en rød knapp med teksten «Registrer ressurs» for å gjøre funksjonen lettere å finne. Vi gjorde også kartet større, slik at menyen med ressursinformasjon og knappen tar opp en mindre del av kartvisningen.
 
 ### Bruker test 2
-Personen reagerte litt på det å finne knappen for å legge til ressurs, brukte litt ekstra tid. Nevnte blant annet om å bruke sin nåværende GPS for å legge til en ressurs hadde vært veldig fint.
+Personen reagerte litt på det å finne knappen for å legge til ressurs, og brukte dermed litt ekstra tid. Nevnte blant annet at å bruke sin nåværende GPS-posisjon for å legge til en ressurs hadde vært veldig fint.
 
 Hva vi forbedret: Vi la til en knapp som henter brukerens nåværende GPS-posisjon. Knappen er tilgjengelig både når brukeren registrerer en ressurs og når brukeren melder et behov. Vi la også til knappen «Legg til ressurs» direkte på kartet, slik at brukeren kan starte registreringen derfra.
 
@@ -235,7 +235,9 @@ Eksempler på prompts som eg har brukt er:
 * «Hvorfor fungerer ikke dette?»
 
 ## Kornelius
-Har brukt ChatGPT og Github Copilot. Bruket har hovedsakelig vært til feilsøking i kode og drøfting rundt koden. Til feilsøking er prompts jeg bruker hovedsakelig å lime inn konsollens feilmelding og output eller screenshots av relevant info, så skriver jeg hva jeg sliter med, hva jeg tror feilen er, eller forklare hva som prøves å oppnås.
+Har brukt ChatGPT og Github Copilot. 
+Bruket har hovedsakelig vært til feilsøking i kode og drøfting rundt koden. 
+Til feilsøking er prompts jeg bruker hovedsakelig å lime inn konsollens feilmelding og output eller screenshots av relevant info, så skriver jeg hva jeg sliter med, hva jeg prøver å oppnå, og hva jeg tror feilen er.
 
 ## Lennart
 Jeg har brukt Copilot som støtte i arbeidet for å få bedre oversikt, struktur og forståelse av hvordan prosjektet skulle bygges opp. Verktøyet hjalp med å organisere filer, forklare sammenhenger i MVC modellen og gi veiledning når jeg sto fast.
