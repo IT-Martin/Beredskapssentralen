@@ -11,7 +11,8 @@
     {
         Icon = item.TypeIcon,
         ColorClass = ResourceTypeIcon.CategoryClass(item.Category),
-        Label = item.TypeIcon == "fa-solid fa-tractor" ? "Traktor"
+        Label = item.TypeIcon == "fa-solid fa-car" ? "Bil"
+            : item.TypeIcon == "fa-solid fa-tractor" ? "Traktor"
             : item.TypeIcon == "fa-solid fa-bus" ? "Buss"
             : item.TypeIcon == "fa-solid fa-ship" ? "Båt eller skip"
             : item.TypeIcon == "custom-icon icon-firetruck" ? "Brannbil"
