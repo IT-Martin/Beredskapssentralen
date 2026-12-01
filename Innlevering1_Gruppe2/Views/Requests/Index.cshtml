@@ -3,6 +3,10 @@
     <div class="management-page">
         <h1>Forespørsler og reservasjoner</h1>
         <p>En forespørsel blir en reservasjon når leverandøren godtar. Avsluttede saker beholdes som historikk.</p>
+        @if (User.IsInRole("Public"))
+        {
+            <p>Tallet ved Forespørsler viser hvor mange forespørsler som er godkjent eller avslått. Det inkluderer tidligere svar og er ikke et antall uleste meldinger.</p>
+        }
         <partial name="_StatusTabs" />
             @foreach(var reservation in Model){
             <partial name="_ReservationCard" model="reservation" />}@if(Model.Count == 0){

@@ -93,6 +93,18 @@ Logge inn som offentlig konto:
 
 Kontoen er i appsettings.Development.json
 
+### Lokal testing av organisasjonssøknad og invitasjon
+
+Flyten kan testes uten e-post ved å sette `"LocalPreview": true` i den lokale konfigurasjonen `Innlevering1_Gruppe2/appsettings.Local.json`. Behold eventuelle andre innstillinger i filen, blant annet databasetilkoblingen. Start applikasjonen på nytt etter at innstillingen er endret.
+
+1. Åpne **Søk om offentlig tilgang**, fyll ut organisasjonssøknaden og send den inn.
+2. Logg inn som systemansvarlig. Under **Tilgangsadministrasjon** vurderer og godkjenner du søknaden.
+3. Velg **Inviter første administrator**. I lokal testmodus vises en personlig testlenke øverst på siden. Åpne eller kopier lenken.
+4. Fyll inn opplysningene og velg passord for den inviterte kontoen.
+5. Åpne den nye testlenken som vises etter registreringen, og bekreft kontoen. Logg deretter inn med den nye kontoen.
+
+I lokal testmodus sendes ingen e-post. Lenken vises bare rett etter at den er opprettet og kan bare brukes fra en maskin som har tilgang til den kjørende løsningen. Lokal bekreftelse viser ikke at noen har tilgang til e-postadressen. For faktisk e-postutsending må SMTP og en offentlig HTTPS-adresse konfigureres; lokal testmodus er ikke en løsning for ordinær drift.
+
 ## Systemarkitektur
 
 Applikasjonen følger Model-View-Controller-arkitekturen:

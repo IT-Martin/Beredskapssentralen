@@ -130,7 +130,16 @@
             @if (ViewData["IsHttpError"] is not true && TempData["Message"] is string message)
             { <div class="alert alert-info mt-3" role="status">@message</div> }
             @if (ViewData["IsHttpError"] is not true && TempData["LocalLink"] is string localLink)
-            { <div class="alert alert-warning mt-3"><strong>Lokal forhåndsvisning – ingen e-post er sendt.</strong> <a id="local-link" href="@localLink">Åpne personlig testlenke</a></div> }
+            {
+                var testLink = $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.PathBase}{localLink}";
+                <div class="alert alert-warning mt-3" role="status">
+                    <strong>Lokal testing: Ingen e-post er sendt.</strong>
+                    <p>Åpne lenken for å fortsette testen, eller kopier den og gi den til personen som skal bruke den. Lenken vises bare nå og kan bare brukes på en maskin som har tilgang til denne løsningen.</p>
+                    <a id="local-link" href="@localLink">Åpne personlig testlenke</a>
+                    <label class="form-label d-block mt-2" for="local-link-address">Kopier testlenken</label>
+                    <input id="local-link-address" class="form-control" type="text" value="@testLink" readonly onclick="this.select()" />
+                </div>
+            }
             @RenderBody()
         </main>
     </div>
