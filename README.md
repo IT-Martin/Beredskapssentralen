@@ -1,8 +1,9 @@
-<h1 align="center">Innlevering1</h1>
+<h1 align="center">Beredskapssentralen</h1>
 
 > Gruppe 2 utvikler en **ASP.NET Core MVC-applikasjon** for å registrere ressurser og vise de på et kart.
 
 Brukeren kan skrive inn et ressursnavn, velge kategori, sette posisjon på kartet, og registrere ressursen. Navn og koordinater vises deretter på en egen resultatside. Registrerte ressurser kan også vises samlet på kartet. Ressurser kan bare ses av offentlige aktører og leverandøren som la inn ressursen.
+
 
 ---
 
@@ -175,6 +176,70 @@ Testene dekker validering av registrerings-, innloggings- og ressursmodeller, ik
 
 ## Sikkerhet ved registrering av offentlige organisasjoner
 Når en organisasjon søker om å bli registrert som offentlig aktør, må den oppgi organisasjonsnummeret sitt. Navnet på søknaden må samsvare med navnet som er registrert fra Brønnøysundregistrene. En administrator vurderer den innsendte dokumentasjon før søknaden eventuelt godkjennes.
+
+## Funksjonalitet
+
+Leverandører kan:
+
+- Opprette konto og logge inn
+- Registrere ressurser med navn, kategori, beskrivelse og bilde
+- Angi ressursens posisjon på et kart
+- Registrere når ressursen er tilgjengelig
+- Redigere og arkivere egne ressurser
+- Se forespørsler og administrere reservasjoner
+
+Offentlige aktører kan:
+
+- Søke etter tilgjengelige ressurser
+- Se ressurser i kartvisning
+- Opprette behov og sende forespørsler om ressurser
+- Følge statusen på forespørsler og reservasjoner
+- Registrere seg gjennom invitasjon fra en organisasjon
+
+Organisasjoner og plattformadministratorer kan:
+
+- Administrere organisasjonstilgang
+- Invitere offentlige aktører
+  Behandle og godkjenne organisasjoner
+- Administrere brukere og tilganger
+
+
+## Tilgangskontroll
+
+Applikasjonen bruker rollebasert tilgangskontroll. Tilgjengelige roller er blant annet:
+
+- `Private` – leverandører som registrerer ressurser
+- `Public` – offentlige aktører som søker etter og forespør ressurser
+- `Platform` – administratorer for plattformen
+
+Brukere får bare tilgang til funksjoner og data som de har tillatelse til å se. 
+Leverandører kan administrere egne ressurser, mens offentlige aktører får tilgang 
+til ressurser som er tilgjengelige for dem.
+
+
+## Teknologi
+
+- .NET 10
+- ASP.NET Core MVC
+- Entity Framework Core
+- SQL-database
+- Razor Views
+- Bootstrap
+- Kartvisning
+- Rollebasert autentisering og autorisering
+
+
+## Sikkerhet
+
+Applikasjonen bruker blant annet:
+
+- Passordhashing
+- Anti-CSRF-tokens
+- Rollebasert autorisering
+- Parameteriserte databasekall gjennom Entity Framework Core
+- Validering av brukerinput
+- Rate limiting på konto-relaterte funksjoner
+- Utløpende og engangsbrukte invitasjons- og bekreftelsestoken
 
 ## Brukervennlighetstesting
 
