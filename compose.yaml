@@ -7,8 +7,6 @@ services:
       MARIADB_ROOT_PASSWORD: ${LOCAL_MARIADB_ROOT_PASSWORD:-local-dev-root-password}
       MARIADB_USER: beredskap_app
       MARIADB_PASSWORD: ${LOCAL_MARIADB_APP_PASSWORD:-local-dev-app-password}
-    ports:
-      - "127.0.0.1:3307:3306"
     volumes:
       - database:/var/lib/mysql
     healthcheck:
@@ -38,5 +36,4 @@ services:
 
 volumes:
   database:
-    name: reachout_local_database
   app_keys:
