@@ -14,6 +14,11 @@ services:
       interval: 3s
       timeout: 5s
       retries: 30
+  tests:
+    build:
+      context: .
+      dockerfile: Innlevering1_Gruppe2/Dockerfile
+      target: test
   app:
     build:
       context: .
@@ -33,6 +38,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      tests:
+        condition: service_completed_successfully
 
 volumes:
   database:
